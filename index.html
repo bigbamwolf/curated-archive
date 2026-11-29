@@ -5857,7 +5857,10 @@
   const pesoShort = n => "₱" + Math.ceil(Number(n)||0).toLocaleString("en-PH");
   const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
   let BLOCKED_SIZES = [1, 2]; /* Boss 2026-11-25: 1ml and 2ml vials out. Remove a size here (and in the sheet BLOCKED_SIZES property) to restore. */
-  const sizesOf = it => { const all = Object.keys(it.prices||{}).map(Number).sort((a,b)=>a-b); const ok = all.filter(x => BLOCKED_SIZES.indexOf(x) < 0); return ok.length ? ok : all; };
+  let PREPPED = {};
+  const pvOf = (it, s) => { const m = it && it._pv; const n = m ? Number(m[String(s)]) : 0; return n > 0 ? n : 0; };
+  function tagPrepped(){ try{ Object.keys(CATALOG||{}).forEach(function(c){ (CATALOG[c]||[]).forEach(function(it){ it._pv = PREPPED[c + " " + it.name] || null; }); }); }catch(_e){} }
+  const sizesOf = it => { const all = Object.keys(it.prices||{}).map(Number).sort((a,b)=>a-b); const ok = all.filter(x => BLOCKED_SIZES.indexOf(x) < 0 || pvOf(it, x) > 0); return ok.length ? ok : all; };
   const minPrice = it => { const s = sizesOf(it); return s.length ? it.prices[String(s[0])] : 0; };
   const priceRange = it => { const s=sizesOf(it); const ps=s.map(x=>Number(it.prices[String(x)])).filter(v=>v>0); if(!ps.length) return ""; const lo=Math.min(...ps), hi=Math.max(...ps); return lo===hi ? peso(lo) : peso(lo)+" to "+peso(hi); };
   const DISP_NAME = { "TBGCO Blanc":"The Boar Grooming Co. Blanc", "Elysium PC":"Elysium Pour Homme Parfum Cologne", "Elysium PPH SE":"Elysium Pour Homme Parfum Special Edition", "Cap Cacao":"Captivate Cacao", "Cap Sedley":"Captivate Sedley", "Cap Toffee":"Captivate Toffee", "Cap Raspberry":"Captivate Raspberry", "Cap Rose":"Captivate Rose", "Cap Strawberry":"Captivate Strawberry", "Cap Peach":"Captivate Peach" };
@@ -5944,7 +5947,7 @@
       const r = await fetch(`${API_CONFIG.apiBase}?action=catalog&v=${Date.now()}`, { cache:"no-store" });
       if (!r.ok) return;
       const d = await r.json();
-      if (d && Array.isArray(d.blockedSizes)) BLOCKED_SIZES = d.blockedSizes.map(Number); if (d && d.catalog && Object.keys(d.catalog).length) CATALOG = d.catalog; try{ if(Array.isArray(d.layering)&&d.layering.length){ LAYERING.length=0; d.layering.forEach(function(_l){ LAYERING.push({name:_l.name,f1:_l.f1,f2:_l.f2,shoppable:_l.shoppable!==false,trans:_l.trans||''}); }); } }catch(_e){}
+      if (d && Array.isArray(d.blockedSizes)) BLOCKED_SIZES = d.blockedSizes.map(Number); if (d && d.catalog && Object.keys(d.catalog).length) CATALOG = d.catalog; try{ const pr = await fetch("prepped_vials.json?v=" + Date.now(), { cache:"no-store" }); if (pr.ok) { const pj = await pr.json(); PREPPED = (pj && pj.bottles) || {}; } }catch(_pe){} tagPrepped(); try{ if(Array.isArray(d.layering)&&d.layering.length){ LAYERING.length=0; d.layering.forEach(function(_l){ LAYERING.push({name:_l.name,f1:_l.f1,f2:_l.f2,shoppable:_l.shoppable!==false,trans:_l.trans||''}); }); } }catch(_e){}
     }catch(e){ /* keep embedded */ }
   }
 
@@ -6060,7 +6063,7 @@
   }
 
   function mlLeft(it){ const raw = it.stock; if (raw === "" || raw == null) return Infinity; const st = Number(raw); return isFinite(st) ? st : Infinity; }
-  function sizeFits(it, s){ return BLOCKED_SIZES.indexOf(s) < 0 && s <= mlLeft(it); }
+  function sizeFits(it, s){ if (BLOCKED_SIZES.indexOf(s) >= 0) return pvOf(it, s) > 0; return s <= mlLeft(it) || pvOf(it, s) > 0; }
   function renderSizes(){
     const it = view.item;
     if (!sizeFits(it, view.size)) { const ok = sizesOf(it).filter(s => sizeFits(it, s)); if (ok.length) view.size = ok[0]; }
@@ -6070,11 +6073,12 @@
     }).join("");
     document.getElementById("dPrice").textContent = peso(it.prices[String(view.size)] * view.qty);
     const b = stockInfo(it);
-    const overMl = (view.size * view.qty) > mlLeft(it);
+    const _pvb = BLOCKED_SIZES.indexOf(view.size) >= 0 ? pvOf(it, view.size) : 0;
+    const overMl = _pvb ? (view.qty > _pvb) : ((view.size * view.qty) > mlLeft(it));
     const add = document.getElementById("dAdd");
-    const _blk = BLOCKED_SIZES.indexOf(view.size) >= 0;
+    const _blk = BLOCKED_SIZES.indexOf(view.size) >= 0 && !_pvb;
     add.disabled = b.sold || overMl || _blk;
-    add.textContent = (b.sold || _blk) ? "Sold out" : (overMl ? "Only " + mlLeft(it) + "ml left" : "Add to Cart");
+    add.textContent = (b.sold || _blk) ? "Sold out" : (overMl ? (_pvb ? "Only " + _pvb + " left" : "Only " + mlLeft(it) + "ml left") : "Add to Cart");
   }
   function pickSize(s){ if (!sizeFits(view.item, s)) return; view.size = s; renderSizes(); }
   function renderQty(){ document.getElementById("dQty").textContent = view.qty; }
