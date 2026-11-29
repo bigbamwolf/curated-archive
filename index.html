@@ -5907,10 +5907,12 @@
     return `<img src="${encodeURI(list[0]).replace(/#/g,"%23")}" alt="${esc(it.name)}" loading="lazy" data-c='${esc(JSON.stringify(list))}' data-i="0" data-ini="${esc(initials(it.name))}" onerror="imgNext(this)">`;
   }
   const LOW_STOCK = 50;
+  const WHOLE_UNITS = {"Prime Monkey Alpha Box":5}; /* whole unit SKU: sheet price sits in the 5ml column, Stock = 5 x units on hand, shown as Whole unit */
+  const wholeSz = it => (it && WHOLE_UNITS[it.name]) || 0;
   function stockInfo(it){
     const s = it.stock;
     if (s === 0 || s === "0") { if (!(it && it._pv && Object.keys(it._pv).some(function(k){ return Number(it._pv[k]) > 0; }))) return { cls:"out", label:"Sold out", sold:true }; return { cls:"in", label:"Vials in stock", sold:false }; }
-    const n = Number(s);
+    let n = Number(s); if (wholeSz(it) && isFinite(n)) n = Math.floor(n / wholeSz(it));
     if (isFinite(n) && n > 0 && n <= LOW_STOCK) return { cls:"low", label:"Only " + n + " left", sold:false, low:true };
     return { cls:"in", label:"In stock", sold:false };
   }
@@ -6069,7 +6071,7 @@
     if (!sizeFits(it, view.size)) { const ok = sizesOf(it).filter(s => sizeFits(it, s)); if (ok.length) view.size = ok[0]; }
     document.getElementById("dSizes").innerHTML = sizesOf(it).map(s => {
       const off = !sizeFits(it, s);
-      return `<button class="size-btn ${s===view.size?'active':''}"${off?' disabled style="opacity:.35;cursor:not-allowed"':''} onclick="pickSize(${s})"><b>${s} ml</b><span>${off?'Not enough juice':peso(it.prices[String(s)])}</span></button>`;
+      return `<button class="size-btn ${s===view.size?'active':''}"${off?' disabled style="opacity:.35;cursor:not-allowed"':''} onclick="pickSize(${s})"><b>${wholeSz(it)?'Whole unit':s+' ml'}</b><span>${off?'Not enough juice':peso(it.prices[String(s)])}</span></button>`;
     }).join("");
     document.getElementById("dPrice").textContent = peso(it.prices[String(view.size)] * view.qty);
     const b = stockInfo(it);
@@ -6078,7 +6080,7 @@
     const add = document.getElementById("dAdd");
     const _blk = BLOCKED_SIZES.indexOf(view.size) >= 0 && !_pvb;
     add.disabled = b.sold || overMl || _blk;
-    add.textContent = (b.sold || _blk) ? "Sold out" : (overMl ? (_pvb ? "Only " + _pvb + " left" : "Only " + mlLeft(it) + "ml left") : "Add to Cart");
+    add.textContent = (b.sold || _blk) ? "Sold out" : (overMl ? (_pvb ? "Only " + _pvb + " left" : (wholeSz(it) ? "Only " + Math.floor(mlLeft(it) / wholeSz(it)) + " left" : "Only " + mlLeft(it) + "ml left")) : "Add to Cart");
   }
   function pickSize(s){ if (!sizeFits(view.item, s)) return; view.size = s; renderSizes(); }
   function renderQty(){ document.getElementById("dQty").textContent = view.qty; }
@@ -6168,7 +6170,7 @@
         ${imgTag(it, it.category)}
         <div>
           <div class="nm">${esc(dispName(it.name))}</div>
-          <div class="meta">${esc(dispCat(it.category))} · ${it.size} ml × ${it.quantity}</div>
+          <div class="meta">${esc(dispCat(it.category))} · ${wholeSz(it)?'Whole unit':it.size+' ml'} × ${it.quantity}</div>
           <button class="rm" onclick="removeLine(${i})">Remove</button>
         </div>
         <div class="lt">${peso(it.unitPrice*it.quantity)}</div>
@@ -6622,7 +6624,7 @@
       doc.setFont("helvetica","bold"); doc.text(`${idx+1}. ${dispName(it.name)}`, left, y);
       doc.setFont("helvetica","normal");
       doc.text("PHP " + Math.ceil(it.unitPrice*it.quantity).toLocaleString("en-PH"), right, y, {align:"right"}); y+=5;
-      doc.text(`${dispCat(it.category)} · ${it.size} ml x ${it.quantity}`, left, y); y+=7;
+      doc.text(`${dispCat(it.category)} · ${wholeSz(it)?'Whole unit':it.size+' ml'} x ${it.quantity}`, left, y); y+=7;
     });
     doc.line(left,y,right,y); y+=8; doc.setFont("helvetica","bold");
     doc.text("Grand Total: PHP " + Math.ceil(cartTotal()).toLocaleString("en-PH"), right, y, {align:"right"}); y+=12;
