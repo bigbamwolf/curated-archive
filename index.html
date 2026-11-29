@@ -5909,7 +5909,7 @@
   const LOW_STOCK = 50;
   function stockInfo(it){
     const s = it.stock;
-    if (s === 0 || s === "0") return { cls:"out", label:"Sold out", sold:true };
+    if (s === 0 || s === "0") { if (!(it && it._pv && Object.keys(it._pv).some(function(k){ return Number(it._pv[k]) > 0; }))) return { cls:"out", label:"Sold out", sold:true }; return { cls:"in", label:"Vials in stock", sold:false }; }
     const n = Number(s);
     if (isFinite(n) && n > 0 && n <= LOW_STOCK) return { cls:"low", label:"Only " + n + " left", sold:false, low:true };
     return { cls:"in", label:"In stock", sold:false };
