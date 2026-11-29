@@ -5856,7 +5856,7 @@
   const peso = n => "₱" + Math.ceil(Number(n)||0).toLocaleString("en-PH");
   const pesoShort = n => "₱" + Math.ceil(Number(n)||0).toLocaleString("en-PH");
   const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
-  let BLOCKED_SIZES = [1, 2]; /* Boss 2026-11-25: 1ml and 2ml vials out. Remove a size here (and in the sheet BLOCKED_SIZES property) to restore. */
+  let BLOCKED_SIZES = []; /* Boss 2026-11-29: empty 1ml and 2ml bottles back, block lifted (was [1, 2] since 2026-11-25). */
   let PREPPED = {};
   const pvOf = (it, s) => { const m = it && it._pv; const n = m ? Number(m[String(s)]) : 0; return n > 0 ? n : 0; };
   function tagPrepped(){ try{ Object.keys(CATALOG||{}).forEach(function(c){ (CATALOG[c]||[]).forEach(function(it){ it._pv = PREPPED[c + " " + it.name] || null; }); }); }catch(_e){} }
