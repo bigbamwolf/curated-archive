@@ -1,0 +1,11 @@
+*.log
+*.err
+*.out
+*.bak*
+*.bak_*
+.venv/
+logs/
+.claude/
+keepalive_shots/
+__pycache__/
+.DS_Store
