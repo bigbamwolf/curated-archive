@@ -467,7 +467,11 @@
 </head>
 <body>
 <div class="vac-banner" id="vacBanner" hidden role="status"><b>The Archive is on a short holiday</b><span>Browse freely, ordering reopens October 27.</span></div>
-<div class="announce">Authentic decants · Ships within the Philippines only · Secure checkout via Xendit</div>
+<div class="announce" id="announce">Authentic decants · Ships within the Philippines only · Secure checkout via Xendit</div>
+<script>(function(){var n=Date.now(),a=document.getElementById("announce");if(!a)return;
+var pre=Date.UTC(2026,11,25,16),on=Date.UTC(2026,11,29,16),off=Date.UTC(2027,0,2,16);
+if(n>=pre&&n<on)a.textContent="Holiday break Dec 30 to Jan 2 · Order by Dec 29 to ship before the break";
+else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed now ship from January 3";})();</script>
 
 <header class="site">
   <div class="wrap nav">
