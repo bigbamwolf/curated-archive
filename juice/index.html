@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Juice Meter</title>
+<meta name="description" content="Read how much perfume is left in any bottle, in ml and decants.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Juice Meter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0a0a0a; overflow: hidden; }
+  body { padding-top: env(safe-area-inset-top); box-sizing: border-box; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  #tip { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); background: #15151a; color: #f4f4f5; border: 1px solid #c8a665; border-radius: 14px; padding: 14px 44px 14px 14px; font: 14px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; display: none; z-index: 5; }
+  #tip b { color: #c8a665; }
+  #tip button { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: #8a8a96; font-size: 20px; padding: 4px 8px; }
+</style>
+</head>
+<body>
+<iframe src="https://script.google.com/macros/s/AKfycby-_3Pz9H2t5IcUqKu5IJ81xM1yZNC2hYGEWHh3oiI7n2ZLJxaxwQbH7wiaEQ8mN_YgJA/exec" allow="camera; clipboard-write" title="Juice Meter"></iframe>
+<div id="tip">Install on your iPhone: tap <b>Share</b> then <b>Add to Home Screen</b>.<br><a href="https://script.google.com/macros/s/AKfycby-_3Pz9H2t5IcUqKu5IJ81xM1yZNC2hYGEWHh3oiI7n2ZLJxaxwQbH7wiaEQ8mN_YgJA/exec" style="color:#8a8a96;font-size:12px">Blank screen? Open Juice Meter directly</a><button id="x" aria-label="Close">&times;</button></div>
+<script>
+  (function () {
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    var seen = false;
+    try { seen = localStorage.getItem('jm_tip') === '1'; } catch (e) {}
+    if (ios && !standalone && !seen) document.getElementById('tip').style.display = 'block';
+    document.getElementById('x').onclick = function () {
+      document.getElementById('tip').style.display = 'none';
+      try { localStorage.setItem('jm_tip', '1'); } catch (e) {}
+    };
+  })();
+</script>
+</body>
+</html>
