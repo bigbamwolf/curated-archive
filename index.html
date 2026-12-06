@@ -840,10 +840,11 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     <select class="field" id="cDelivery" onchange="renderCart()">
       <option value="">Choose your courier</option>
       <option value="J&amp;T Express">J&amp;T Express · 2 to 5 days · ₱95</option>
-      <option value="LBC Express">LBC Express · 1 to 3 days · from ₱180, based on declared value</option>
+      <option value="LBC Express">LBC Express · 1 to 3 days · ₱160</option>
       <option value="Grab Express">Grab Express (Metro Manila same day) · ₱260</option>
       <option value="Lalamove">Lalamove (Metro Manila same day) · ₱360</option>
     </select>
+    <label class="agree" id="declareRow" style="display:none;margin:0 0 8px 0"><input type="checkbox" id="cDeclareFull" onchange="renderCart()"><span id="declareTxt">Declare the full order value so the parcel is insured for its full amount. The courier adds a valuation fee based on the value.</span></label>
     <div class="ship-note" id="shipNote" style="font-size:12px;color:var(--muted);margin:-4px 0 8px 0">Free shipping on orders ₱10,000 and up. Below that, the courier rate you pick is added to your total.</div>
     <textarea class="field" id="cAddress" rows="2" placeholder="Complete delivery address"></textarea>
     <label class="agree"><input type="checkbox" id="cAgree"><span>I have read and agree to the <a onclick="goTerms()">Terms &amp; Conditions</a>. All sales are final, decants are made to order, no returns or refunds.</span></label>
@@ -4927,7 +4928,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
   function removeLine(i){ cart.splice(i,1); saveCart(); renderCart(); }
   const SHIPPING = { threshold: 10000, options: [
     { name:"J&T Express",    fee:95,  eta:"2 to 5 days" },
-    { name:"LBC Express",    fee:150, eta:"1 to 3 days" },
+    { name:"LBC Express",    fee:160, eta:"1 to 3 days" },
     { name:"Grab Express",   fee:260, eta:"Same day Metro Manila" },
     { name:"Lalamove",       fee:360, eta:"Same day Metro Manila" }
   ]};
@@ -4938,11 +4939,18 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     var sub = cartSubtotal();
     return sub >= PROMO_THRESHOLD ? Math.round(sub * PROMO_THRESHOLD_PCT * 100) / 100 : 0;
   };
-  const LBC_RATE = { freight: 150, valuationPct: 0.0122, surcharge: 10, vat: 1.12 };
-  function lbcFee(declared){
-    return Math.round((LBC_RATE.freight + Number(declared || 0) * LBC_RATE.valuationPct + LBC_RATE.surcharge) * LBC_RATE.vat);
+  const DECLARE_COURIERS = ["LBC Express", "J&T Express"];
+  function declaredValue(){ return Math.max(0, cartSubtotal() - cartPromoDiscount()); }
+  function declareFull(){
+    var sel = document.getElementById("cDelivery"), cb = document.getElementById("cDeclareFull");
+    var v = sel ? String(sel.value || "") : "";
+    return DECLARE_COURIERS.indexOf(v) >= 0 && !!(cb && cb.checked);
   }
-  function lbcValuationFee(declared){ return lbcFee(declared) - LBC_RATE.freight; }
+  function fullDeclareFee(courier, declared){
+    if (courier === "LBC Express") return Math.round((150 + declared * 0.0122 + 10) * 1.12);
+    if (courier === "J&T Express") return 95 + Math.ceil(Math.max(0, declared - 500) * 0.01);
+    return 0;
+  }
   function shippingFee(){
     var sub = cartSubtotal();
     if (sub >= SHIPPING.threshold) return 0;
@@ -4950,7 +4958,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     var v = sel ? String(sel.value || "") : "";
     var opt = SHIPPING.options.find(function(o){ return o.name === v; });
     if (!opt) return 0;
-    if (v === "LBC Express") return lbcFee(sub);
+    if (declareFull()) return fullDeclareFee(v, declaredValue());
     return opt.fee;
   }
   const cartTotal = () => cartSubtotal() - cartPromoDiscount() + shippingFee();
@@ -4958,6 +4966,11 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
 
   function renderCart(){
     document.getElementById("bagCount").textContent = bagCount();
+    (function(){ var sel=document.getElementById("cDelivery"), row=document.getElementById("declareRow");
+      if (!row) return; var v = sel ? String(sel.value||"") : "";
+      var show = DECLARE_COURIERS.indexOf(v) >= 0 && cartSubtotal() < SHIPPING.threshold;
+      row.style.display = show ? "flex" : "none";
+      if (!show){ var cb=document.getElementById("cDeclareFull"); if (cb) cb.checked=false; } })();
     var sub = cartSubtotal(), promo = cartPromoDiscount(), ship = shippingFee(), tot = sub - promo + ship;
     document.getElementById("cartTotal").textContent = peso(tot);
     var rs=document.getElementById("rowSubtotal"), rsh=document.getElementById("rowShip"), rp=document.getElementById("rowPromo");
@@ -4991,7 +5004,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
           shipAmt.style.color = "";
           if (v){
             shipAmt.textContent = peso(ship);
-            shipLbl.textContent = v === "LBC Express" ? "Shipping (LBC Express, incl. declared value fee and VAT)" : "Shipping (" + v + ")";
+            shipLbl.textContent = declareFull() ? "Shipping (" + v + ", full value declared " + peso(declaredValue()) + ")" : "Shipping (" + v + ")";
           }
           else { shipAmt.textContent = "Choose courier ↓"; shipLbl.textContent = "Shipping"; }
         }
@@ -5426,6 +5439,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
       subtotal: cartSubtotal(),
       shipping: shippingFee(),
       courier: (function(){ var s=document.getElementById("cDelivery"); return s?String(s.value||""):""; })(),
+      declareFull: declareFull(),
       total: cartTotal() };
     try{
       const r = await fetch(API_CONFIG.apiBase, { method:"POST", body: JSON.stringify(payload) });
