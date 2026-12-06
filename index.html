@@ -4939,7 +4939,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     var sub = cartSubtotal();
     return sub >= PROMO_THRESHOLD ? Math.round(sub * PROMO_THRESHOLD_PCT * 100) / 100 : 0;
   };
-  const DECLARE_COURIERS = ["LBC Express", "J&T Express"];
+  const DECLARE_COURIERS = ["LBC Express"];
   function declaredValue(){ return Math.max(0, cartSubtotal() - cartPromoDiscount()); }
   function declareFull(){
     var sel = document.getElementById("cDelivery"), cb = document.getElementById("cDeclareFull");
