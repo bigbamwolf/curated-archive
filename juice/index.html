@@ -23,7 +23,16 @@
 </style>
 </head>
 <body>
-<iframe src="https://script.google.com/macros/s/AKfycby-_3Pz9H2t5IcUqKu5IJ81xM1yZNC2hYGEWHh3oiI7n2ZLJxaxwQbH7wiaEQ8mN_YgJA/exec" allow="camera; clipboard-write" title="Juice Meter"></iframe>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycby-_3Pz9H2t5IcUqKu5IJ81xM1yZNC2hYGEWHh3oiI7n2ZLJxaxwQbH7wiaEQ8mN_YgJA/exec" allow="camera; clipboard-write" title="Juice Meter"></iframe>
+<script>
+  (function () {
+    var v = new URLSearchParams(location.search).get('v');
+    if (v && /^[A-Za-z0-9]{4,8}$/.test(v)) {
+      var f = document.getElementById('app');
+      f.src = f.src + '?v=' + encodeURIComponent(v.toUpperCase());
+    }
+  })();
+</script>
 <div id="tip">Install on your iPhone: tap <b>Share</b> then <b>Add to Home Screen</b>.<br><a href="https://script.google.com/macros/s/AKfycby-_3Pz9H2t5IcUqKu5IJ81xM1yZNC2hYGEWHh3oiI7n2ZLJxaxwQbH7wiaEQ8mN_YgJA/exec" style="color:#8a8a96;font-size:12px">Blank screen? Open Juice Meter directly</a><button id="x" aria-label="Close">&times;</button></div>
 <script>
   (function () {
