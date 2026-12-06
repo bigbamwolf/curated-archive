@@ -840,7 +840,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     <select class="field" id="cDelivery" onchange="renderCart()">
       <option value="">Choose your courier</option>
       <option value="J&amp;T Express">J&amp;T Express · 2 to 5 days · ₱95</option>
-      <option value="LBC Express">LBC Express · 1 to 3 days · ₱160</option>
+      <option value="LBC Express">LBC Express · 1 to 3 days · ₱160 + declared value fee</option>
       <option value="Grab Express">Grab Express (Metro Manila same day) · ₱260</option>
       <option value="Lalamove">Lalamove (Metro Manila same day) · ₱360</option>
     </select>
@@ -4938,13 +4938,20 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     var sub = cartSubtotal();
     return sub >= PROMO_THRESHOLD ? Math.round(sub * PROMO_THRESHOLD_PCT * 100) / 100 : 0;
   };
+  const LBC_VALUATION = { free: 500, step: 500, perStep: 5 };
+  function lbcValuationFee(declared){
+    var over = Math.max(0, Number(declared || 0) - LBC_VALUATION.free);
+    return Math.ceil(over / LBC_VALUATION.step) * LBC_VALUATION.perStep;
+  }
   function shippingFee(){
     var sub = cartSubtotal();
     if (sub >= SHIPPING.threshold) return 0;
     var sel = document.getElementById("cDelivery");
     var v = sel ? String(sel.value || "") : "";
     var opt = SHIPPING.options.find(function(o){ return o.name === v; });
-    return opt ? opt.fee : 0;
+    if (!opt) return 0;
+    if (v === "LBC Express") return opt.fee + lbcValuationFee(sub - cartPromoDiscount());
+    return opt.fee;
   }
   const cartTotal = () => cartSubtotal() - cartPromoDiscount() + shippingFee();
   const bagCount = () => cart.reduce((s,i)=> s + i.quantity, 0);
@@ -4982,7 +4989,11 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
           var sel = document.getElementById("cDelivery");
           var v = sel ? String(sel.value || "") : "";
           shipAmt.style.color = "";
-          if (v){ shipAmt.textContent = peso(ship); shipLbl.textContent = "Shipping (" + v + ")"; }
+          if (v){
+            shipAmt.textContent = peso(ship);
+            var vf = v === "LBC Express" ? lbcValuationFee(sub - promo) : 0;
+            shipLbl.textContent = vf ? "Shipping (" + v + ", incl. " + peso(vf) + " declared value fee)" : "Shipping (" + v + ")";
+          }
           else { shipAmt.textContent = "Choose courier ↓"; shipLbl.textContent = "Shipping"; }
         }
       } else { rs.style.display="none"; rsh.style.display="none"; if(rp) rp.style.display="none"; }
