@@ -845,8 +845,9 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
       <option value="Lalamove">Lalamove (Metro Manila same day) · ₱360</option>
     </select>
     <label class="agree" id="declareRow" style="display:none;margin:0 0 8px 0"><input type="checkbox" id="cDeclareFull" onchange="renderCart()"><span id="declareTxt">Declare the full order value so the parcel is insured for its full amount. The courier adds a valuation fee based on the value.</span></label>
-    <div class="ship-note" id="shipNote" style="font-size:12px;color:var(--muted);margin:-4px 0 8px 0">Free shipping on orders ₱10,000 and up. Below that, the courier rate you pick is added to your total.</div>
-    <textarea class="field" id="cAddress" rows="2" placeholder="Complete delivery address"></textarea>
+    <div class="ship-note" id="shipNote" style="font-size:12px;color:var(--muted);margin:-4px 0 8px 0">Free shipping on orders ₱10,000 and up. Below that, the courier's rate to your province is added to your total.</div>
+    <textarea class="field" id="cAddress" rows="2" placeholder="Complete delivery address, including city and province" oninput="onAddressInput()"></textarea>
+    <select class="field" id="cProvince" onchange="cProvinceTouched=true; renderCart()"><option value="">Province (we read it from your address)</option></select>
     <label class="agree"><input type="checkbox" id="cAgree"><span>I have read and agree to the <a onclick="goTerms()">Terms &amp; Conditions</a>. All sales are final, decants are made to order, no returns or refunds.</span></label>
     <button class="btn btn-gold btn-block" id="placeBtn" onclick="placeOrder()">Place order</button>
     <button class="btn btn-ghost btn-block" style="margin-top:9px" onclick="downloadPdf()">Download order as PDF</button>
@@ -4939,17 +4940,77 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     var sub = cartSubtotal();
     return sub >= PROMO_THRESHOLD ? Math.round(sub * PROMO_THRESHOLD_PCT * 100) / 100 : 0;
   };
-  const DECLARE_COURIERS = ["LBC Express"];
+/* SHIP ENGINE v1 2026-12-07. Same block in curated-archive-src/index.html and backend/Code.js. Keep in sync.
+   Sources: lbcexpress.com/rates calculator (origin Mandaluyong, 1kg) and jtexpress.ph/shipping-rates (EZ, small pouch), both pulled Dec 7 2026.
+   LBC total = freight x 1.12 VAT + valuation (VAT incl, 15 for first 500 declared, +5 per extra 500) + 11 surcharge (Dec 6 2026 receipt).
+   J&T total = freight + insurance (1 pct of declared, min 5) + 30 handling (pickup and rider GCash, keeps Metro at the long standing 95). */
+var SHIP_PROV = [["Abra",1,0],["Agusan del Norte",2,2],["Agusan del Sur",2,2],["Aklan",2,1],["Albay",1,0],["Antique",2,1],["Apayao",1,3],["Aurora",1,0],["Basilan",2,3],["Bataan",1,0],["Batanes",1,3],["Batangas",1,0],["Benguet",1,0],["Biliran",2,1],["Bohol",2,1],["Bukidnon",2,2],["Bulacan",1,0],["Cagayan",1,0],["Camarines Norte",1,0],["Camarines Sur",1,0],["Camiguin",2,3],["Capiz",2,1],["Catanduanes",1,0],["Cavite",1,0],["Cebu",2,1],["Cotabato",2,2],["Davao de Oro",2,2],["Davao del Norte",2,2],["Davao del Sur",2,2],["Davao Occidental",2,2],["Davao Oriental",2,2],["Dinagat Islands",2,3],["Eastern Samar",2,3],["Guimaras",2,3],["Ifugao",1,0],["Ilocos Norte",1,0],["Ilocos Sur",1,0],["Iloilo",2,1],["Isabela",1,0],["Kalinga",1,0],["La Union",1,0],["Laguna",1,0],["Lanao del Norte",2,2],["Lanao del Sur",2,2],["Leyte",2,1],["Maguindanao del Norte",2,2],["Marinduque",1,0],["Masbate",1,0],["Metro Manila",0,0],["Misamis Occidental",2,2],["Misamis Oriental",2,2],["Mountain Province",1,3],["Negros Occidental",2,1],["Negros Oriental",2,1],["Northern Samar",2,1],["Nueva Ecija",1,0],["Nueva Vizcaya",1,0],["Occidental Mindoro",1,0],["Oriental Mindoro",1,0],["Palawan",1,1],["Pampanga",1,0],["Pangasinan",1,0],["Quezon",1,0],["Quirino",1,0],["Rizal",0,0],["Romblon",1,3],["Samar",2,3],["Sarangani",2,2],["Siquijor",2,3],["Sorsogon",1,0],["South Cotabato",2,2],["Southern Leyte",2,1],["Sultan Kudarat",2,2],["Sulu",2,3],["Surigao del Norte",2,2],["Surigao del Sur",2,2],["Tarlac",1,0],["Tawi Tawi",2,3],["Zambales",1,0],["Zamboanga del Norte",2,2],["Zamboanga del Sur",2,2],["Zamboanga Sibugay",2,2],["Maguindanao del Sur",2,2]];
+var SHIP_CITY = {"Metro Manila":["METRO MANILA","NCR","QUEZON CITY","CALOOCAN","LAS PINAS","MAKATI","MALABON","MANDALUYONG","MARIKINA","MUNTINLUPA","NAVOTAS","PARANAQUE","PASAY","PASIG","PATEROS","SAN JUAN CITY","TAGUIG","VALENZUELA","BGC","BONIFACIO GLOBAL CITY","ORTIGAS","ALABANG","MANILA","TONDO","SAMPALOC","ERMITA","MALATE","BINONDO","SANTA MESA","STA MESA","CUBAO","NOVALICHES","FAIRVIEW"],"Rizal":["ANTIPOLO","CAINTA","TAYTAY","BINANGONAN","RODRIGUEZ","MONTALBAN","SAN MATEO","ANGONO","TANAY","TERESA","MORONG"],"Cavite":["IMUS","BACOOR","DASMARINAS","GENERAL TRIAS","GEN TRIAS","TAGAYTAY","KAWIT","SILANG","TRECE MARTIRES","CARMONA","NOVELETA"],"Laguna":["SANTA ROSA","STA ROSA","CALAMBA","BINAN","SAN PEDRO","CABUYAO","LOS BANOS","SAN PABLO CITY"],"Batangas":["LIPA","TANAUAN","NASUGBU"],"Bulacan":["MALOLOS","MEYCAUAYAN","MARILAO","SAN JOSE DEL MONTE","BOCAUE","BALIUAG","BALIWAG"],"Pampanga":["ANGELES","CLARK","MABALACAT"],"Benguet":["BAGUIO","LA TRINIDAD"],"Pangasinan":["DAGUPAN","URDANETA"],"Zambales":["OLONGAPO","SUBIC"],"Nueva Ecija":["CABANATUAN"],"Albay":["LEGAZPI","LEGASPI"],"Palawan":["PUERTO PRINCESA","CORON","EL NIDO"],"Cebu":["MANDAUE","LAPU LAPU","LAPULAPU"],"Negros Occidental":["BACOLOD"],"Negros Oriental":["DUMAGUETE"],"Leyte":["TACLOBAN","ORMOC"],"Bohol":["TAGBILARAN","PANGLAO"],"Aklan":["BORACAY","KALIBO"],"Davao del Sur":["DAVAO CITY"],"Misamis Oriental":["CAGAYAN DE ORO","CDO"],"Lanao del Norte":["ILIGAN"],"South Cotabato":["GENERAL SANTOS","GENSAN","KORONADAL"],"Zamboanga del Sur":["ZAMBOANGA CITY","PAGADIAN"],"Agusan del Norte":["BUTUAN"],"Davao del Norte":["TAGUM"],"Bukidnon":["MALAYBALAY"],"Maguindanao del Norte":["COTABATO CITY"]};
+var SHIP_LBC_FREIGHT = { pouch: [95, 130, 155], box: [150, 185, 215] };
+var SHIP_JT_FREIGHT = [60, 90, 95, 110];
+var SHIP_FLAT_METRO = { 'Grab Express': 260, 'Lalamove': 360 };
+function shipNorm_(s) { return ' ' + String(s || '').toUpperCase().replace(/Ñ/g, 'N').replace(/[^A-Z0-9]+/g, ' ').trim() + ' '; }
+function shipFindProv_(name) { for (var i = 0; i < SHIP_PROV.length; i++) if (SHIP_PROV[i][0] === name) return SHIP_PROV[i]; return null; }
+function shipDetectProvince(address) {
+  var a = shipNorm_(address), best = null;
+  function consider(term, prov) {
+    var t = ' ' + term + ' ', idx = a.lastIndexOf(t);
+    if (idx < 0) return;
+    var end = idx + t.length;
+    if (!best || end > best.end || (end === best.end && t.length > best.len)) best = { prov: prov, end: end, len: t.length };
+  }
+  for (var i = 0; i < SHIP_PROV.length; i++) consider(shipNorm_(SHIP_PROV[i][0]).trim(), SHIP_PROV[i][0]);
+  for (var p in SHIP_CITY) for (var j = 0; j < SHIP_CITY[p].length; j++) consider(SHIP_CITY[p][j], p);
+  if (best) return best.prov;
+  var z = a.match(/ \d{4}(?= )/g);
+  if (z) {
+    var n = parseInt(z[z.length - 1], 10);
+    if (n >= 400 && n <= 1799) return 'Metro Manila';
+    if (n >= 1800 && n <= 1999) return 'Rizal';
+  }
+  return '';
+}
+function shipPackage(items) {
+  var total = 0, count = 0, big = false;
+  (items || []).forEach(function (it) {
+    var q = Number(it.quantity || 1), m = parseFloat(String(it.size == null ? '' : it.size));
+    if (isNaN(m)) m = 50;
+    if (m >= 30) big = true;
+    total += m * q; count += q;
+  });
+  return (big || total >= 50 || count > 10) ? 'box' : 'pouch';
+}
+function shipLbcValuation(declared) { return 15 + 5 * Math.ceil(Math.max(0, Number(declared || 0) - 500) / 500); }
+function shipJtInsurance(declared) { return Math.max(5, Math.ceil(Number(declared || 0) * 0.01)); }
+function shipQuote(courier, province, items, declaredFull, declaredValue) {
+  var pv = shipFindProv_(province);
+  var lt = pv ? pv[1] : 2, jt = pv ? pv[2] : 3, metro = !!pv && pv[1] === 0;
+  var dv = declaredFull ? Number(declaredValue || 0) : 0;
+  if (courier === 'LBC Express') {
+    var pkg = shipPackage(items);
+    return { ok: true, fee: Math.round(SHIP_LBC_FREIGHT[pkg][lt] * 1.12 + shipLbcValuation(declaredFull ? dv : 500) + 11), pkg: pkg, tier: lt };
+  }
+  if (courier === 'J&T Express') return { ok: true, fee: SHIP_JT_FREIGHT[jt] + shipJtInsurance(dv) + 30, pkg: 'pouch', tier: jt };
+  if (SHIP_FLAT_METRO[courier] != null) return metro ? { ok: true, fee: SHIP_FLAT_METRO[courier] } : { ok: false, fee: 0, reason: 'Metro Manila only' };
+  return { ok: false, fee: 0, reason: 'unknown courier' };
+}
+/* END SHIP ENGINE */
+
+  const DECLARE_COURIERS = ["LBC Express", "J&T Express"];
+  var cProvinceTouched = false;
+  (function(){ var sel=document.getElementById("cProvince"); if(!sel) return;
+    SHIP_PROV.map(function(p){return p[0];}).sort().forEach(function(n){ var o=document.createElement("option"); o.value=n; o.textContent=n; sel.appendChild(o); }); })();
+  function onAddressInput(){
+    var sel=document.getElementById("cProvince"), a=document.getElementById("cAddress");
+    if (sel && !cProvinceTouched){ var d=shipDetectProvince(a ? a.value : ""); if (d) sel.value=d; }
+    renderCart();
+  }
+  function shipProvince(){ var sel=document.getElementById("cProvince"); return sel ? String(sel.value||"") : ""; }
   function declaredValue(){ return Math.max(0, cartSubtotal() - cartPromoDiscount()); }
   function declareFull(){
     var sel = document.getElementById("cDelivery"), cb = document.getElementById("cDeclareFull");
     var v = sel ? String(sel.value || "") : "";
     return DECLARE_COURIERS.indexOf(v) >= 0 && !!(cb && cb.checked);
-  }
-  function fullDeclareFee(courier, declared){
-    if (courier === "LBC Express") return Math.round((150 + declared * 0.0122 + 10) * 1.12);
-    if (courier === "J&T Express") return 95 + Math.ceil(Math.max(0, declared - 500) * 0.01);
-    return 0;
   }
   function shippingFee(){
     var sub = cartSubtotal();
@@ -4958,8 +5019,9 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     var v = sel ? String(sel.value || "") : "";
     var opt = SHIPPING.options.find(function(o){ return o.name === v; });
     if (!opt) return 0;
-    if (declareFull()) return fullDeclareFee(v, declaredValue());
-    return opt.fee;
+    var prov = shipProvince(); if (!prov) return 0;
+    var q = shipQuote(v, prov, cart, declareFull(), declaredValue());
+    return q.ok ? q.fee : 0;
   }
   const cartTotal = () => cartSubtotal() - cartPromoDiscount() + shippingFee();
   const bagCount = () => cart.reduce((s,i)=> s + i.quantity, 0);
@@ -4971,6 +5033,11 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
       var show = DECLARE_COURIERS.indexOf(v) >= 0 && cartSubtotal() < SHIPPING.threshold;
       row.style.display = show ? "flex" : "none";
       if (!show){ var cb=document.getElementById("cDeclareFull"); if (cb) cb.checked=false; } })();
+    (function(){ var sel=document.getElementById("cDelivery"); if (!sel) return; var prov=shipProvince(), free=cartSubtotal()>=SHIPPING.threshold;
+      var eta={"J&T Express":"2 to 5 days","LBC Express":"1 to 3 days","Grab Express":"Metro Manila same day","Lalamove":"Metro Manila same day"};
+      [].forEach.call(sel.options, function(o){ if (!o.value) return; var q = prov ? shipQuote(o.value, prov, cart, false, 0) : null;
+        o.disabled = !!(q && !q.ok);
+        o.textContent = o.value + " · " + eta[o.value] + " · " + (free ? "FREE" : (!prov ? "add your province for the rate" : (q.ok ? "₱" + q.fee : "Metro Manila only"))); }); })();
     var sub = cartSubtotal(), promo = cartPromoDiscount(), ship = shippingFee(), tot = sub - promo + ship;
     document.getElementById("cartTotal").textContent = peso(tot);
     var rs=document.getElementById("rowSubtotal"), rsh=document.getElementById("rowShip"), rp=document.getElementById("rowPromo");
@@ -5002,9 +5069,11 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
           var sel = document.getElementById("cDelivery");
           var v = sel ? String(sel.value || "") : "";
           shipAmt.style.color = "";
-          if (v){
+          if (v && !shipProvince()){ shipAmt.textContent = "Add your province ↓"; shipLbl.textContent = "Shipping (" + v + ")"; }
+          else if (v && !shipQuote(v, shipProvince(), cart).ok){ shipAmt.textContent = "Metro Manila only"; shipLbl.textContent = "Shipping (" + v + ")"; }
+          else if (v){
             shipAmt.textContent = peso(ship);
-            shipLbl.textContent = declareFull() ? "Shipping (" + v + ", full value declared " + peso(declaredValue()) + ")" : "Shipping (" + v + ")";
+            shipLbl.textContent = "Shipping (" + v + " to " + shipProvince() + (declareFull() ? ", full value declared " + peso(declaredValue()) : "") + ")";
           }
           else { shipAmt.textContent = "Choose courier ↓"; shipLbl.textContent = "Shipping"; }
         }
@@ -5417,8 +5486,10 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     if (!v("cContact")) miss.push("Mobile number");
     if (!v("cDelivery")) miss.push("Mode of delivery");
     if (!v("cAddress")) miss.push("Delivery address");
+    if (!v("cProvince")) miss.push("Province");
+    if (v("cDelivery") && v("cProvince") && !shipQuote(v("cDelivery"), v("cProvince"), cart).ok) miss.push(v("cDelivery") + " delivers in Metro Manila only, please pick LBC or J&T");
     if (miss.length){ alert("Please complete:\n\n" + miss.join("\n")); return null; }
-    return { name:v("cName"), email:v("cEmail"), contact:v("cContact"), delivery:v("cDelivery"), address:v("cAddress") };
+    return { name:v("cName"), email:v("cEmail"), contact:v("cContact"), delivery:v("cDelivery"), address:v("cAddress"), province:v("cProvince") };
   }
 
   async function placeOrder(){ if (vacationBlocked()) return;
@@ -5440,6 +5511,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
       shipping: shippingFee(),
       courier: (function(){ var s=document.getElementById("cDelivery"); return s?String(s.value||""):""; })(),
       declareFull: declareFull(),
+      province: shipProvince(),
       total: cartTotal() };
     try{
       const r = await fetch(API_CONFIG.apiBase, { method:"POST", body: JSON.stringify(payload) });
@@ -5557,6 +5629,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     const set = (id,val)=>{ const el=document.getElementById(id); if(el && !el.value && val) el.value=val; };
     set("cName", p.name); set("cEmail", p.email); set("cContact", p.mobile); set("cAddress", p.address);
     if (p.delivery){ const s=document.getElementById("cDelivery"); if(s && !s.value) s.value=p.delivery; }
+    try { onAddressInput(); } catch(e) {}
   }
 
   function caSignIn(){ caOpenModal(); if (ACCOUNT.clientId && window.google && google.accounts && google.accounts.id) google.accounts.id.prompt(); }
