@@ -1,0 +1,7 @@
+{
+ "asof": "2026-12-09",
+ "note": "Tentative holds. A held bottle shows Sold out on the storefront. Canonical stock is untouched. Source of truth: curated-archive/state/stock_holds.json",
+ "bottles": {
+  "Aventus 20J01": "Aventus 20J01 tentative hold for Brian, Boss Dec 9 2026, release on Boss word"
+ }
+}
