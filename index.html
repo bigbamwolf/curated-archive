@@ -5307,19 +5307,29 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
 
   // Hand-curated bundles. Auto-builder appends more below.
   const BUNDLES_SEED = [
-    { title:"Aventus Batch Flight", blurb:"Three of the most legendary Creed Aventus vintage batches. 12F01 with in your face smoke, 12D01 with grilled pineapple over charred wood, 13ZZ01 with fruity pineapple folded into musky smoke. The flight that defines the Aventus rabbit hole.", names:[['Aventus','12F01'],['Aventus','12D01'],['Aventus','13ZZ01']] },
-    { title:"Aventus Discovery Trio", blurb:"The cheap gateway into the Aventus rabbit hole. One year code, one F-batch, one signature classic. Feel how the codes diverge without breaking the bank.", names:[['Aventus','17X01'],['Aventus','F388'],['Aventus','18K01']] },
-    { title:"Filipino Niche Pride", blurb:"Three of the strongest local niche houses in the archive. The emotionally rich Tadhana Lover, the warm rice and milk comfort of Claire Olfaction Samyo ng Bagong Kanin, and the calming neroli signature of Orca Nero Star.", names:[['Local Niche','Tadhana Lover'],['Local Niche','Claire Olfaction Samyo ng Bagong Kanin'],['Local Niche','Orca Nero Star']] },
+    { title:"Aventus Batch Flight", blurb:"Three of the most legendary Creed Aventus vintage batches. 12F01 with in your face smoke, 12D01 with grilled pineapple over charred wood, 14F01 with bright pineapple over a cleaner musky base. The flight that defines the Aventus rabbit hole.", names:[['Aventus','12F01'],['Aventus','12D01'],['Aventus','14F01']] },
+    { title:"Aventus Discovery Trio", blurb:"The cheap gateway into the Aventus rabbit hole. One year code, one F-batch, one signature classic. Feel how the codes diverge without breaking the bank.", names:[['Aventus','17X01'],['Aventus','F388'],['Aventus','18F21']] },
+    { title:"Filipino Niche Pride", blurb:"Three of the strongest local niche houses in the archive. The emotionally rich Tadhana Lover, the warm rice and milk comfort of Claire Olfaction Samyo ng Bagong Kanin, and the roasted coffee warmth of Parfums Astraux Tara Kape.", names:[['Local Niche','Tadhana Lover'],['Local Niche','Claire Olfaction Samyo ng Bagong Kanin'],['Local Niche','Parfums Astraux Tara Kape']] },
     { title:"Gourmand Dessert Set", blurb:"Three dessert wears for when you want to smell good enough to eat. Coffee cake, chocolate, and cookies and cream, all photorealistic.", names:[['Dua','Caramel Coffee Cake'],['Dua','High on Chocolate'],['Middle Eastern','Tubbees Cookies & Cream']] },
-    { title:"Parfums Vintage Crown Trio", blurb:"Three flagships from the Parfums Vintage lineup, the inspired bottles built like jewels. King, Intense, and the namesake Emperor Maximus.", names:[['Parfums Vintage','King'],['Parfums Vintage','Intense'],['Parfums Vintage','Emperor Maximus']] },
+    { title:"Parfums Vintage Crown Trio", blurb:"Three flagships from the Parfums Vintage lineup, the inspired bottles built like jewels. King, Intense The One, and the namesake Emperor Maximus Extrait.", names:[['Parfums Vintage','King'],['Parfums Vintage','Intense The One'],['Parfums Vintage','Emperor Maximus Extrait']] },
     { title:"Fresh Escape", blurb:"The real freshies. Cool, clean, daytime. PdM Sedley like Sprite from top to drydown, PdM GNTonic with lime and fizz, and Roja Oceania like an ice cold citrus under the midday sun.", names:[['Niche','Sedley'],['Niche','GNTonic'],['Niche','Oceania']] },
     { title:"Dua Discovery", blurb:"New to Dua? One Aventus inspired (#Imagine), one true Dua Original (Matcha Waffle Ice Cream), and one Aventus hybrid (44 Shades of Cherry Poseidon). Find your signature fast.", names:[['Dua','#Imagine'],['Dua','Matcha Waffle Ice Cream'],['Dua','44 Shades of Cherry Poseidon']] },
   ];
   const BUNDLES = [];
+  function bundleLineAvail_(l){
+    var it = l.it, raw = it.stock;
+    if (!isFinite(l.price) || l.price <= 0) return false;
+    if (it._pv && Number(it._pv[String(l.size)]) > 0) return true;
+    if (raw === "" || raw == null) return true;
+    var n = Number(raw);
+    return isFinite(n) ? n >= l.size : true;
+  }
   function bundleSeedHydrate_(){
     BUNDLES_SEED.forEach(function(b){
       var picks = b.names.map(function(pair){ var c=pair[0], n=pair[1]; var it=((CATALOG[c]||[]).find(function(x){return x.name===n;})); return it?{cat:c,it:it}:null; }).filter(Boolean);
-      if (picks.length === b.names.length) BUNDLES.push({title:b.title, blurb:b.blurb, picks:picks});
+      if (picks.length !== b.names.length) return;
+      var draft = {title:b.title, blurb:b.blurb, picks:picks};
+      if (bLines(draft).every(bundleLineAvail_)) BUNDLES.push(draft);
     });
   }
   function pickByTag(tags, n){
@@ -5328,7 +5338,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
       .sort((a,b)=>minPrice(a.it)-minPrice(b.it)).slice(0,n);
   }
   function buildBundles(){
-    if (!BUNDLES.length) bundleSeedHydrate_();
+    BUNDLES.length = 0; bundleSeedHydrate_();
     if (BUNDLES.length >= 7) return;
     const av=(CATALOG['Aventus']||[]).map(it=>({cat:'Aventus',it})).filter(x=>minPrice(x.it)).sort((a,b)=>minPrice(a.it)-minPrice(b.it));
     // Aventus Batch Flight is now curated in BUNDLES_SEED (with F1520 entry instead of imageless F463)
