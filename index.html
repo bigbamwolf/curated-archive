@@ -160,6 +160,9 @@
   .size-btn.active{border-color:var(--ink);background:var(--ink);color:#f3ecdd}
   .size-btn b{display:block;font-size:.95rem}
   .size-btn span{font-size:.74rem;opacity:.8}
+  .gate-note{flex-basis:100%;font-size:.8rem;color:var(--muted);margin-top:2px}
+  .gate-note a{color:var(--gold);text-decoration:underline}
+  .hb-total .gate-note{text-align:center}
   .qtyrow{display:flex;align-items:center;gap:18px;margin:20px 0}
   .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .stepper button{padding:10px 16px;font-size:1.1rem;color:var(--muted)}
@@ -4683,6 +4686,13 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
   const pesoShort = n => "₱" + Math.ceil(Number(n)||0).toLocaleString("en-PH");
   const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
   let BLOCKED_SIZES = []; /* Boss 2026-11-29: empty 1ml and 2ml bottles back, block lifted (was [1, 2] since 2026-11-25). */
+  const GATE_MIN_ML = 30;
+  function canBuyBig(){ try{ return !!(ACCOUNT.session && ACCOUNT.profile && ACCOUNT.profile.canBuy30 === true); }catch(_e){ return false; } }
+  function sizeLocked(s){ const n = Number(s); return isFinite(n) && n >= GATE_MIN_ML && !canBuyBig(); }
+  function gateMsg(s){ const a = [].concat(s).map(x => Number(x) + "mL"); return a.join(" and ") + (a.length > 1 ? " unlock" : " unlocks") + " after your first completed order."; }
+  function gateNote(s){ let signed = false; try{ signed = !!ACCOUNT.session; }catch(_e){} return `<div class="gate-note">${gateMsg(s)}${signed ? "" : ` Ordered with us before? <a href="#" onclick="caSignIn();return false;">Sign in</a> to unlock.`}</div>`; }
+  function gateRefresh(){ try{ if (view && view.item) renderSizes(); }catch(_e){} try{ renderHybrid(); }catch(_e){} }
+  function gateCartBlock(){ const l = cart.find(c => sizeLocked(c.size)); if (!l) return false; const m = gateMsg(l.size) + " Please remove it from your bag, or sign in if you have ordered with us before."; const st = document.getElementById("orderStatus"); if (st) st.textContent = m; alert(m); return true; }
   let PREPPED = {};
   const pvOf = (it, s) => { const m = it && it._pv; const n = m ? Number(m[String(s)]) : 0; return n > 0 ? n : 0; };
   function tagPrepped(){ try{ Object.keys(CATALOG||{}).forEach(function(c){ (CATALOG[c]||[]).forEach(function(it){ it._pv = PREPPED[c + " " + it.name] || null; }); }); }catch(_e){} }
@@ -4894,21 +4904,24 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
   function sizeFits(it, s){ if (BLOCKED_SIZES.indexOf(s) >= 0) return pvOf(it, s) > 0; return s <= mlLeft(it) || pvOf(it, s) > 0; }
   function renderSizes(){
     const it = view.item;
-    if (!sizeFits(it, view.size)) { const ok = sizesOf(it).filter(s => sizeFits(it, s)); if (ok.length) view.size = ok[0]; }
+    if (!sizeFits(it, view.size) || sizeLocked(view.size)) { const ok = sizesOf(it).filter(s => sizeFits(it, s) && !sizeLocked(s)); if (ok.length) view.size = ok[0]; }
+    const lockedSizes = sizesOf(it).filter(sizeLocked);
     document.getElementById("dSizes").innerHTML = sizesOf(it).map(s => {
-      const off = !sizeFits(it, s);
-      return `<button class="size-btn ${s===view.size?'active':''}"${off?' disabled style="opacity:.35;cursor:not-allowed"':''} onclick="pickSize(${s})"><b>${wholeSz(it)?'Whole unit':s+' ml'}</b><span>${off?'Not enough juice':peso(it.prices[String(s)])}</span></button>`;
-    }).join("");
+      const lock = sizeLocked(s);
+      const off = lock || !sizeFits(it, s);
+      return `<button class="size-btn ${s===view.size?'active':''}"${off?' disabled style="opacity:.35;cursor:not-allowed"':''}${lock?` title="${gateMsg(s)}"`:''} onclick="pickSize(${s})"><b>${wholeSz(it)?'Whole unit':s+' ml'}</b><span>${lock?'Locked':(off?'Not enough juice':peso(it.prices[String(s)]))}</span></button>`;
+    }).join("") + (lockedSizes.length ? gateNote(lockedSizes) : "");
     document.getElementById("dPrice").textContent = peso(it.prices[String(view.size)] * view.qty);
     const b = stockInfo(it);
     const _pvb = BLOCKED_SIZES.indexOf(view.size) >= 0 ? pvOf(it, view.size) : 0;
     const overMl = _pvb ? (view.qty > _pvb) : ((view.size * view.qty) > mlLeft(it));
     const add = document.getElementById("dAdd");
     const _blk = BLOCKED_SIZES.indexOf(view.size) >= 0 && !_pvb;
-    add.disabled = b.sold || overMl || _blk;
-    add.textContent = (b.sold || _blk) ? "Sold out" : (overMl ? (_pvb ? "Only " + _pvb + " left" : (wholeSz(it) ? "Only " + Math.floor(mlLeft(it) / wholeSz(it)) + " left" : "Only " + mlLeft(it) + "ml left")) : "Add to Cart");
+    const _lk = sizeLocked(view.size);
+    add.disabled = b.sold || overMl || _blk || _lk;
+    add.textContent = _lk ? "Locked" : (b.sold || _blk) ? "Sold out" : (overMl ? (_pvb ? "Only " + _pvb + " left" : (wholeSz(it) ? "Only " + Math.floor(mlLeft(it) / wholeSz(it)) + " left" : "Only " + mlLeft(it) + "ml left")) : "Add to Cart");
   }
-  function pickSize(s){ if (!sizeFits(view.item, s)) return; view.size = s; renderSizes(); }
+  function pickSize(s){ if (!sizeFits(view.item, s) || sizeLocked(s)) return; view.size = s; renderSizes(); }
   function renderQty(){ document.getElementById("dQty").textContent = view.qty; }
   function bumpQty(d){ view.qty = Math.max(1, view.qty + d); renderQty(); renderSizes(); }
 
@@ -4921,6 +4934,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
   function loadCart(){ try{ return JSON.parse(localStorage.getItem("ca_cart")||"[]"); }catch(e){ return []; } }
   function saveCart(){ localStorage.setItem("ca_cart", JSON.stringify(cart)); }
   function addToCart(line){ if (vacationBlocked()) return;
+    if (sizeLocked(line.size)){ alert(gateMsg(line.size)); return; }
     line.unitPrice = Math.ceil(Number(line.unitPrice)||0);
     const ex = cart.find(c => c.category===line.category && c.name===line.name && c.size===line.size);
     if (ex) ex.quantity += line.quantity; else cart.push(line);
@@ -5425,12 +5439,15 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
     sc.ml=nv; renderHybrid();
   }
   function hybSetTotal(t){
+    if (sizeLocked(t)) return;
     hyb.total=t; let over=hybUsed()-t; let i=hyb.scents.length-1;
     while(over>0 && i>=0){ const take=Math.min(over, hyb.scents[i].ml-HYB_MIN); if(take>0){ hyb.scents[i].ml-=take; over-=take; } i--; }
     renderHybrid();
   }
   function renderHybrid(){
-    document.getElementById("hbTotal").innerHTML=HYB_SIZES.map(t=>`<button class="${t===hyb.total?'on':''}" onclick="hybSetTotal(${t})">${t} ml</button>`).join("");
+    if (sizeLocked(hyb.total)){ hybSetTotal(HYB_SIZES.find(t=>!sizeLocked(t)) || HYB_SIZES[0]); return; }
+    const hbLocked = HYB_SIZES.filter(sizeLocked);
+    document.getElementById("hbTotal").innerHTML=HYB_SIZES.map(t=>{ const lk=sizeLocked(t); return `<button class="${t===hyb.total?'on':''}"${lk?` disabled style="opacity:.35;cursor:not-allowed" title="${gateMsg(t)}"`:''} onclick="hybSetTotal(${t})">${t} ml${lk?' · locked':''}</button>`; }).join("") + (hbLocked.length ? gateNote(hbLocked) : "");
     const used=hybUsed();
     const slots=document.getElementById("hbSlots");
     slots.innerHTML = hyb.scents.length ? hyb.scents.map((x,i)=>{ const a=availMl(x.it);
@@ -5473,6 +5490,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
     hybRefreshTotals();
   }
   function orderHybrid(){ if (vacationBlocked()) return;
+    if (sizeLocked(hyb.total)){ alert(gateMsg(hyb.total)); return; }
     const used=hybUsed();
     if(hyb.scents.length<2 || hyb.scents.length>HYB_MAX || used!==hyb.total || !hyb.scents.every(x=>x.ml>=HYB_MIN)){ alert("Your blend must use exactly "+hyb.total+" ml across 2 to "+HYB_MAX+" scents, minimum "+HYB_MIN+"ml each."); return; }
     if(!document.getElementById("hbAgree").checked){ alert("Please accept the waiver to order."); return; }
@@ -5504,6 +5522,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
 
   async function placeOrder(){ if (vacationBlocked()) return;
     if (!cart.length){ alert("Your bag is empty."); return; }
+    if (gateCartBlock()) return;
     var _ag=document.getElementById("cAgree"); if (!_ag || !_ag.checked){ alert("Please tick the box to agree to the Terms and Conditions, all sales final and no returns, before placing your order."); _ag&&_ag.focus&&_ag.focus(); return; }
     const customer = validCheckout(); if (!customer) return;
     const status = document.getElementById("orderStatus");
@@ -5526,6 +5545,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
     try{
       const r = await fetch(API_CONFIG.apiBase, { method:"POST", body: JSON.stringify(payload) });
       const d = await r.json();
+      if (!d.ok && d.error === "size_locked"){ status.textContent = d.message || gateMsg(d.size || GATE_MIN_ML); if (ACCOUNT.session) caLoadProfile(); else gateRefresh(); return; }
       if (!d.ok) throw new Error(d.error||"Order failed");
       cart = []; saveCart(); renderCart();
       try{ localStorage.setItem("ca_pending_order", JSON.stringify({ id:String(d.orderId||""), total:Number(d.total)||0 })); }catch(_e){}
@@ -5539,6 +5559,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
 
   async function downloadPdf(){ if (vacationBlocked()) return;
     if (!cart.length){ alert("Your bag is empty."); return; }
+    if (gateCartBlock()) return;
     const customer = validCheckout(); if (!customer) return;
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit:"mm", format:"a4" });
@@ -5624,7 +5645,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
   async function caLoadProfile(){
     const d = await caPost({ action:"account_get", session: ACCOUNT.session });
     if (d && d.ok) caApplyProfile(d.profile);
-    else { ACCOUNT.session=null; localStorage.removeItem("ca_session"); localStorage.removeItem("ca_profile"); }
+    else { ACCOUNT.session=null; localStorage.removeItem("ca_session"); localStorage.removeItem("ca_profile"); gateRefresh(); }
   }
 
   function caApplyProfile(p, quiet){
@@ -5640,6 +5661,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
     set("cName", p.name); set("cEmail", p.email); set("cContact", p.mobile); set("cAddress", p.address);
     if (p.delivery){ const s=document.getElementById("cDelivery"); if(s && !s.value) s.value=p.delivery; }
     try { onAddressInput(); } catch(e) {}
+    gateRefresh();
   }
 
   function caSignIn(){ caOpenModal(); if (ACCOUNT.clientId && window.google && google.accounts && google.accounts.id) google.accounts.id.prompt(); }
@@ -5662,6 +5684,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
     const chip=document.getElementById("acctChip"); const btn=document.getElementById("signInBtn");
     if(chip) chip.style.display="none"; if(btn) btn.style.display="";
     if (ACCOUNT.clientId && window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+    gateRefresh();
   }
 
   init();
