@@ -19,7 +19,12 @@
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0c0b0a">
 <link rel="canonical" href="https://curated-archive.com/">
-<link rel="preload" as="image" href="assets/banners/banner-1-decants-available.webp" type="image/webp" fetchpriority="high">
+<script>
+  (function(u){ var q=fetch(u+"?action=catalog&v="+Date.now(),{cache:"no-store"}); q.catch(function(){}); window.CAT0={u:u,q:q}; })("https://script.google.com/macros/s/AKfycbyMqvlROnEtvZ3pOjy7S8PoOdbryVmtFxzeqmDVn-dkzdz-b1mq-vhrIDxTGsuSLZ-f/exec");
+  if (/^#\/?[a-z]/i.test(location.hash)) document.documentElement.classList.add("deep");
+  else (function(){ var l=document.createElement("link"); l.rel="preload"; l.as="image"; l.type="image/webp"; l.setAttribute("fetchpriority","high"); l.href="assets/banners/banner-1-decants-available.webp"; document.head.appendChild(l); })();
+</script>
+<script defer src="assets/ca-core.js?v=1"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Curated Archive">
 <meta property="og:title" content="Curated Archive | Perfume Decants Philippines">
@@ -467,6 +472,29 @@
 <style id="phone-header-fix">
 @media(max-width:620px){.nav .brand{font-size:1.12rem;letter-spacing:.02em;white-space:nowrap;gap:7px;flex-shrink:0}.nav .brand-logo{width:28px;height:28px}.nav-right{gap:2px;flex-shrink:0}.nav-ico{padding:6px}.menu-btn{padding:0 4px}}@media(max-width:400px){.nav .brand{font-size:.98rem;gap:6px}.nav .brand-logo{width:26px;height:26px}.nav-ico{padding:4px}}@media(max-width:340px){.nav .brand-logo{display:none}}.mmenu:not(.open):not(.show),.drawer:not(.open):not(.show){box-shadow:none}
 </style>
+<style id="buy-path-fix">
+html.deep #homeView{display:none}
+.totrow{gap:14px}
+.totrow > :last-child{white-space:nowrap}
+.ostatus.bad{color:#9c3b2e;font-weight:600}
+.citem .warn{color:#9c3b2e;font-size:.8rem;margin-top:4px}
+body.bag-open .cc-toggle{display:none}
+#dAsk{display:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.ordernote{background:var(--gold-soft);border-bottom:1px solid var(--line)}
+.ordernote .wrap{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding-top:14px;padding-bottom:14px}
+.ordernote p{margin:0;flex:1 1 260px;line-height:1.5;font-size:.95rem}
+.ordernote b{display:block;font-family:var(--serif);font-size:1.25rem;font-weight:600;line-height:1.2}
+.ordernote .btn{padding:12px 20px}
+.ordernote .onx{font-size:1.4rem;color:var(--muted);line-height:1;padding:8px}
+.empty .ordernote{border:1px solid var(--line);border-radius:14px;margin-top:16px;text-align:left}
+.empty .ordernote .wrap{padding:14px 16px}
+@media(max-width:620px){
+  #rowSubtotal,#rowPromo,#rowShip{font-size:1.12rem}
+  #detailView .qtyrow{position:sticky;bottom:0;z-index:20;margin:14px -18px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+  body[data-v="detailView"] .cc-toggle{display:none}
+  #dAsk{display:inline-flex}
+}
+</style>
 </head>
 <body>
 <div class="vac-banner" id="vacBanner" hidden role="status"><b>The Archive is on a short holiday</b><span>Browse freely, ordering reopens October 27.</span></div>
@@ -497,17 +525,19 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     </div>
   </div>
 </header>
+<div class="ordernote" id="orderNote" role="status" hidden></div>
 
 <main>
   <section id="homeView" class="wrap">
     <div class="hero-cine">
       <div class="hero-slides" id="heroSlides">
-        <img class="hero-slide active" src="assets/banners/banner-1-decants-available.webp" width="2048" height="2048" fetchpriority="high" decoding="async" alt="Creed Aventus perfume decants available in the Philippines">
-        <img class="hero-slide" src="assets/banners/banner-5-tagline.webp" width="2048" height="1267" loading="lazy" decoding="async" alt="Curated in private, reserved for those who already know its worth">
-        <img class="hero-slide" src="assets/banners/banner-2-batch-archive.webp" width="2048" height="2048" loading="lazy" decoding="async" alt="Creed Aventus batch archive, decants by batch code">
-        <img class="hero-slide" src="assets/banners/banner-3-collection.webp" width="2048" height="2048" loading="lazy" decoding="async" alt="Aventus decant collection">
-        <img class="hero-slide" src="assets/banners/banner-4-curated-archive.webp" width="2048" height="2048" loading="lazy" decoding="async" alt="Curated Archive fragrance decants Manila">
+        <img class="hero-slide active" data-src="assets/banners/banner-1-decants-available.webp" width="2048" height="2048" fetchpriority="high" decoding="async" alt="Creed Aventus perfume decants available in the Philippines">
+        <img class="hero-slide" data-src="assets/banners/banner-5-tagline.webp" width="2048" height="1267" loading="lazy" decoding="async" alt="Curated in private, reserved for those who already know its worth">
+        <img class="hero-slide" data-src="assets/banners/banner-2-batch-archive.webp" width="2048" height="2048" loading="lazy" decoding="async" alt="Creed Aventus batch archive, decants by batch code">
+        <img class="hero-slide" data-src="assets/banners/banner-3-collection.webp" width="2048" height="2048" loading="lazy" decoding="async" alt="Aventus decant collection">
+        <img class="hero-slide" data-src="assets/banners/banner-4-curated-archive.webp" width="2048" height="2048" loading="lazy" decoding="async" alt="Curated Archive fragrance decants Manila">
       </div>
+      <script>if(!document.documentElement.classList.contains("deep")){var _b=document.querySelector("#heroSlides img");_b.src=_b.getAttribute("data-src");}</script>
       <div class="hero-veil"></div>
       <div class="hero-cine-inner">
         <div class="hero-kicker">The Aventus Archive</div>
@@ -546,7 +576,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
         <button class="btn btn-gold" onclick="scrollToShop('Aventus')">Shop Aventus batches</button>
       </div>
       <div class="story-video">
-        <video controls preload="none" playsinline poster="media/aventus-story-poster.jpg">
+        <video controls preload="none" playsinline data-poster="media/aventus-story-poster.jpg">
           <source src="media/aventus-story.mp4" type="video/mp4">
         </video>
       </div>
@@ -639,7 +669,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
           <button class="btn btn-gold" id="dAdd" style="flex:1" onclick="addCurrentToCart()">Add to Cart</button>
         </div>
         <div id="restockBox"></div>
-        <div style="margin:10px 0 0"><button class="btn" id="dShare" onclick="shareCurrent(event)" style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">Copy link</button></div>
+        <div style="margin:10px 0 0"><button class="btn" id="dShare" onclick="shareCurrent(event)" style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">Copy link</button> <button class="btn" id="dAsk" onclick="document.getElementById('ccToggle').click()">Ask a question</button></div>
         <div class="scent"><h3>The scent</h3><p id="dDesc"></p></div>
         <div class="mini-trust">
           <span><b>Authentic</b> · batch verified</span>
@@ -807,7 +837,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     </div>
     <div class="bir-badge-wrap">
       <a href="https://verify.bir.gov.ph/correspondence/32b9c89eaaa74d0ab91013ace318e961" target="_blank" rel="noopener">
-        <span class="bir-badge-card"><img src="/images/bir_seal_badge_2026.png" width="1200" height="399" alt="BIR Registration Seal Badge 2026, RSN 044RC20260000005405" loading="lazy"></span>
+        <span class="bir-badge-card"><img src="/images/bir_seal_badge_2026.png" width="1200" height="399" alt="BIR Registration Seal Badge 2026, RSN 044RC20260000005405" loading="lazy" fetchpriority="low"></span>
       </a>
       <span class="bir-caption">BIR Registered, Curated Archive Consumer Goods Trading</span>
     </div>
@@ -837,9 +867,9 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     <div class="totrow" id="rowShip" style="display:none"><span id="rowShipLbl">Shipping</span><span id="cartShipAmt">—</span></div>
     <div class="totrow"><span>Total</span><strong id="cartTotal">₱0.00</strong></div>
     <h4 style="margin-top:16px">Delivery details</h4>
-    <input class="field" id="cName" placeholder="Full name" />
-    <input class="field" id="cEmail" type="email" placeholder="Email address" />
-    <input class="field" id="cContact" placeholder="Mobile number" />
+    <input class="field" id="cName" placeholder="Full name" autocomplete="name" />
+    <input class="field" id="cEmail" type="email" placeholder="Email address" autocomplete="email" />
+    <input class="field" id="cContact" type="tel" placeholder="Mobile number" autocomplete="tel" />
     <select class="field" id="cDelivery" onchange="renderCart()">
       <option value="">Choose your courier</option>
       <option value="J&amp;T Express">J&amp;T Express · 2 to 5 days · ₱95</option>
@@ -849,7 +879,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     </select>
     <label class="agree" id="declareRow" style="display:none;margin:0 0 8px 0"><input type="checkbox" id="cDeclareFull" onchange="renderCart()"><span id="declareTxt">Declare the full order value so the parcel is insured for its full amount. The courier adds a valuation fee based on the value.</span></label>
     <div class="ship-note" id="shipNote" style="font-size:12px;color:var(--muted);margin:-4px 0 8px 0">Free shipping on orders ₱10,000 and up. Below that, the courier's rate to your province is added to your total.</div>
-    <textarea class="field" id="cAddress" rows="2" placeholder="Complete delivery address, including city and province" oninput="onAddressInput()"></textarea>
+    <textarea class="field" id="cAddress" rows="2" placeholder="Complete delivery address, including city and province" autocomplete="street-address" oninput="onAddressInput()"></textarea>
     <select class="field" id="cProvince" onchange="cProvinceTouched=true; renderCart()"><option value="">Province (we read it from your address)</option></select>
     <label class="agree"><input type="checkbox" id="cAgree"><span>I have read and agree to the <a onclick="goTerms()">Terms &amp; Conditions</a>. All sales are final, decants are made to order, no returns or refunds.</span></label>
     <button class="btn btn-gold btn-block" id="placeBtn" onclick="placeOrder()">Place order</button>
@@ -871,19 +901,16 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
 <script>
   const VACATION_UNTIL = Date.parse("2026-10-27T00:00:00+08:00");
   const VACATION_MODE = Date.now() < VACATION_UNTIL;
   if (VACATION_MODE){ document.documentElement.classList.add("vacation"); var _vb=document.getElementById("vacBanner"); if(_vb) _vb.hidden=false; }
   function vacationBlocked(){ if(!VACATION_MODE) return false; var b=document.getElementById("vacBanner"); if(b){ b.hidden=false; b.scrollIntoView({behavior:"smooth",block:"start"}); } return true; }
   const API_CONFIG = { apiBase: "https://script.google.com/macros/s/AKfycbyMqvlROnEtvZ3pOjy7S8PoOdbryVmtFxzeqmDVn-dkzdz-b1mq-vhrIDxTGsuSLZ-f/exec", storeName: "Curated Archive" };
-  (function(){ try{
-    var vid;
-    try{ vid = localStorage.getItem("ca_vid"); if(!vid){ vid = Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem("ca_vid", vid); } }catch(_){ vid = Math.random().toString(36).slice(2); }
-    var qs = "action=hit&route="+encodeURIComponent(/verify=/.test(location.hash)?"#/":(location.hash||"#/"))+"&ref="+encodeURIComponent(document.referrer||"")+"&vid="+encodeURIComponent(vid);
-    fetch(API_CONFIG.apiBase+"?"+qs, { method:"GET", mode:"no-cors", keepalive:true }).catch(function(){});
-  }catch(_){} })();
+  const caq = function(){ (window.CAQ = window.CAQ || []).push([].slice.call(arguments)); };
+  const CA_DEEP = document.documentElement.classList.contains("deep");
+  const AD_LANDING = /[?&](gclid|gbraid|wbraid|ttclid|msclkid)=/.test(location.search);
+  let _liveOk = false, _bagShown = false, _openOrder = null;
   let LAYERING = /*layering*/[
 {
 "name": "Heavenly Tonic",
@@ -4712,6 +4739,19 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
       if (l.quantity > left) { l.quantity = left; changed = true; }
       kept.push(l); });
     if (changed) { cart = kept; saveCart(); renderCart(); try{ alert("Some sizes in your bag are no longer available and were updated."); }catch(_a){} } }catch(_e){} }
+  function cartItem_(l){ return l.components ? null : (CATALOG[l.category]||[]).find(function(x){ return x.name === l.name; }) || null; }
+  function cartSyncLive_(){ try{
+    if (!_liveOk || !Array.isArray(cart) || !cart.length) return;
+    let changed = false;
+    cart.forEach(function(l){ const it = cartItem_(l), p = it && it.prices ? Math.ceil(Number(it.prices[String(l.size)])||0) : 0; if (p > 0 && p !== l.unitPrice) { l.unitPrice = p; changed = true; } });
+    if (changed) saveCart();
+  }catch(_e){} }
+  function lineProblem_(l){
+    if (!_liveOk) return "";
+    const it = cartItem_(l); if (!it) return "";
+    if (stockInfo(it).sold || !sizeFits(it, l.size)) return "Sold out today, please remove it";
+    return (pvOf(it, l.size) < l.quantity && l.size * l.quantity > mlLeft(it)) ? "Not enough left, please remove it" : "";
+  }
   const sizesOf = it => { const all = Object.keys(it.prices||{}).map(Number).sort((a,b)=>a-b); const ok = all.filter(x => BLOCKED_SIZES.indexOf(x) < 0 || pvOf(it, x) > 0); return ok.length ? ok : all; };
   const minPrice = it => { const s = sizesOf(it); return s.length ? it.prices[String(s[0])] : 0; };
   const priceRange = it => { const s=sizesOf(it); const ps=s.map(x=>Number(it.prices[String(x)])).filter(v=>v>0); if(!ps.length) return ""; const lo=Math.min(...ps), hi=Math.max(...ps); return lo===hi ? peso(lo) : peso(lo)+" to "+peso(hi); };
@@ -4774,10 +4814,11 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     document.getElementById("yr").textContent = "2026";
     window.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
     heroSlidesInit();
+    renderCart();
     loadCatalogFromApi().finally(() => {
       _liveLoaded = true;
       var _REM=["Rayhaan Imperia"]; for(const _c in CATALOG){ CATALOG[_c]=(CATALOG[_c]||[]).filter(_it=>_it&&!_REM.includes(_it.name)); } try{for(var _i=LAYERING.length-1;_i>=0;_i--){if(_REM.includes(LAYERING[_i].f1)||_REM.includes(LAYERING[_i].f2))LAYERING.splice(_i,1);}}catch(_e){}
-      buildCategories(); patchCatalogImages(); setHero(); renderChips(); renderGrid(); renderCart();
+      buildCategories(); patchCatalogImages(); setHero(); renderChips(); renderGrid(); cartSyncLive_(); renderCart();
       // A deep link routes at t=0 against the embedded snapshot, which can be
       // stale on price and stock and can be missing newer products entirely.
       // Once the live catalog lands, re-run the route so the view shows sheet truth.
@@ -4790,18 +4831,22 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     for(var c in CATALOG){ (CATALOG[c]||[]).forEach(function(it){ var k=c+"|"+it.name; if(FIX[k]&&!it.image) it.image=FIX[k]; }); }
   }
   let _hi=0,_ht=null;
-  function heroRender(){ var s=document.querySelectorAll("#heroSlides .hero-slide"); for(var i=0;i<s.length;i++) s[i].classList.toggle("active",i===_hi); var d=document.querySelectorAll("#heroDots button"); for(var j=0;j<d.length;j++) d[j].classList.toggle("on",j===_hi); var cine=document.querySelector(".hero-cine"); if(cine&&s[_hi]) cine.classList.toggle("bare", s[_hi].getAttribute("data-bare")==="1"); }
+  function heroSrc(im){ if(im && !im.getAttribute("src")) im.src=im.getAttribute("data-src"); }
+  function heroOn(){ return !document.documentElement.classList.contains("deep") && !document.getElementById("homeView").classList.contains("hidden"); }
+  function heroRender(){ var s=document.querySelectorAll("#heroSlides .hero-slide"); if(heroOn()){ var v=document.querySelector("video[data-poster]"); if(v){ v.poster=v.getAttribute("data-poster"); v.removeAttribute("data-poster"); } heroSrc(s[_hi]); setTimeout(function(){ if(heroOn()) heroSrc(s[(_hi+1)%s.length]); },2500); } for(var i=0;i<s.length;i++) s[i].classList.toggle("active",i===_hi); var d=document.querySelectorAll("#heroDots button"); for(var j=0;j<d.length;j++) d[j].classList.toggle("on",j===_hi); var cine=document.querySelector(".hero-cine"); if(cine&&s[_hi]) cine.classList.toggle("bare", s[_hi].getAttribute("data-bare")==="1"); }
   function heroGo(dir){ var n=document.querySelectorAll("#heroSlides .hero-slide").length; if(!n)return; _hi=(_hi+dir+n)%n; heroRender(); heroAuto(); }
   function heroSet(i){ _hi=i; heroRender(); heroAuto(); }
-  function heroAuto(){ clearInterval(_ht); _ht=setInterval(function(){heroGo(1);},5000); }
+  function heroAuto(){ clearInterval(_ht); _ht=setInterval(function(){ if(heroOn()) heroGo(1); },5000); }
   function heroSlidesInit(){ var box=document.getElementById("heroSlides"); if(!box)return; var n=box.querySelectorAll(".hero-slide").length; var dots=document.getElementById("heroDots"); if(dots){ var h=""; for(var i=0;i<n;i++) h+='<button class="'+(i===0?"on":"")+'" onclick="heroSet('+i+')" aria-label="Banner '+(i+1)+'"></button>'; dots.innerHTML=h; } _hi=0; heroRender(); heroAuto(); }
   async function loadCatalogFromApi(){
     if (!API_CONFIG.apiBase) return;
     try{
-      const r = await fetch(`${API_CONFIG.apiBase}?action=catalog&v=${Date.now()}`, { cache:"no-store" });
+      const first = window.CAT0 && window.CAT0.u === API_CONFIG.apiBase ? window.CAT0.q : null; window.CAT0 = null;
+      let r = first ? await first.catch(function(){ return null; }) : null;
+      if (!r || !r.ok) r = await fetch(`${API_CONFIG.apiBase}?action=catalog&v=${Date.now()}`, { cache:"no-store" });
       if (!r.ok) return;
       const d = await r.json();
-      if (d && Array.isArray(d.blockedSizes)) BLOCKED_SIZES = d.blockedSizes.map(Number); if (d && d.catalog && Object.keys(d.catalog).length) CATALOG = d.catalog; try{ const pr = await fetch("prepped_vials.json?v=" + Date.now(), { cache:"no-store" }); if (pr.ok) { const pj = await pr.json(); PREPPED = (pj && pj.bottles) || {}; } }catch(_pe){} tagPrepped(); await loadSizeCaps_(); try{ const hr = await fetch("stock_holds.json?v=" + Date.now(), { cache:"no-store" }); if (hr.ok) { const hj = await hr.json(); const hb = (hj && hj.bottles) || {}; Object.keys(CATALOG||{}).forEach(function(c){ (CATALOG[c]||[]).forEach(function(it){ if (Object.prototype.hasOwnProperty.call(hb, c + " " + it.name)) { it.stock = 0; it._pv = null; } }); }); } }catch(_he){} try{ if(Array.isArray(d.layering)&&d.layering.length){ LAYERING.length=0; d.layering.forEach(function(_l){ LAYERING.push({name:_l.name,f1:_l.f1,f2:_l.f2,shoppable:_l.shoppable!==false,trans:_l.trans||''}); }); } }catch(_e){}
+      if (d && Array.isArray(d.blockedSizes)) BLOCKED_SIZES = d.blockedSizes.map(Number); if (d && d.catalog && Object.keys(d.catalog).length) { CATALOG = d.catalog; _liveOk = true; } try{ const pr = await fetch("prepped_vials.json?v=" + Date.now(), { cache:"no-store" }); if (pr.ok) { const pj = await pr.json(); PREPPED = (pj && pj.bottles) || {}; } }catch(_pe){} tagPrepped(); await loadSizeCaps_(); try{ const hr = await fetch("stock_holds.json?v=" + Date.now(), { cache:"no-store" }); if (hr.ok) { const hj = await hr.json(); const hb = (hj && hj.bottles) || {}; Object.keys(CATALOG||{}).forEach(function(c){ (CATALOG[c]||[]).forEach(function(it){ if (Object.prototype.hasOwnProperty.call(hb, c + " " + it.name)) { it.stock = 0; it._pv = null; } }); }); } }catch(_he){} try{ if(Array.isArray(d.layering)&&d.layering.length){ LAYERING.length=0; d.layering.forEach(function(_l){ LAYERING.push({name:_l.name,f1:_l.f1,f2:_l.f2,shoppable:_l.shoppable!==false,trans:_l.trans||''}); }); } }catch(_e){}
     }catch(e){ /* keep embedded */ }
   }
 
@@ -4893,6 +4938,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
     document.getElementById("dDesc").textContent = DESC[it.name] || DUA_DESC[it.name] || it.description || "A hand decanted selection from the Curated Archive.";
     var _dp=document.getElementById("dProv"); if(_dp){ var pt=(typeof provText==="function")?provText(it.name):""; _dp.textContent=pt||""; _dp.style.display=pt?"block":"none"; }
     renderSizes(); renderQty(); renderRestock(); renderTrust(it);
+    if (!/^#\/?bag/i.test(location.hash)) caq("view", { category: cat, name: it.name, size: view.size, quantity: 1, unitPrice: Math.ceil(Number(it.prices[String(view.size)])||0) });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   function renderRestock(){
@@ -4955,6 +5001,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
       if (_cl !== null) { const have = ex ? ex.quantity : 0; if (have + line.quantity > _cl) { line.quantity = _cl - have; if (line.quantity <= 0) { try{ alert("That size is no longer available."); }catch(_a){} return; } } } }
     if (ex) ex.quantity += line.quantity; else cart.push(line);
     saveCart(); renderCart();
+    caq("add", { category: line.category, name: line.name, size: line.size, quantity: line.quantity, unitPrice: line.unitPrice });
   }
   function removeLine(i){ cart.splice(i,1); saveCart(); renderCart(); }
   const SHIPPING = { threshold: 10000, options: [
@@ -5110,20 +5157,20 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
       } else { rs.style.display="none"; rsh.style.display="none"; if(rp) rp.style.display="none"; }
     }
     const body = document.getElementById("cartBody");
-    if (!cart.length){ body.innerHTML = '<div class="empty">Your bag is empty.</div>'; return; }
+    if (!cart.length){ body.innerHTML = '<div class="empty">Your bag is empty.<div class="ordernote" id="orderNoteBag" hidden></div></div>'; renderOrderNote_(); return; }
     body.innerHTML = cart.map((it,i) => `
       <div class="citem">
         ${imgTag(it, it.category)}
         <div>
           <div class="nm">${esc(dispName(it.name))}</div>
-          <div class="meta">${esc(dispCat(it.category))} · ${wholeSz(it)?'Whole unit':it.size+' ml'} × ${it.quantity}</div>
+          <div class="meta">${esc(dispCat(it.category))} · ${wholeSz(it)?'Whole unit':it.size+' ml'} × ${it.quantity}</div>${lineProblem_(it)?`<div class="warn">${lineProblem_(it)}</div>`:''}
           <button class="rm" onclick="removeLine(${i})">Remove</button>
         </div>
         <div class="lt">${peso(it.unitPrice*it.quantity)}</div>
       </div>`).join("");
   }
 
-  function openCart(){ document.getElementById("drawer").classList.add("open"); document.getElementById("scrim").classList.add("open"); }
+  function openCart(){ document.getElementById("drawer").classList.add("open"); document.getElementById("scrim").classList.add("open"); document.body.classList.add("bag-open"); }
   let WISH=[]; try{ WISH=JSON.parse(localStorage.getItem("ca_wishlist")||"[]")||[]; }catch(e){ WISH=[]; }
   let wishRows=[];
   function inWish(n){ return WISH.indexOf(n)>=0; }
@@ -5152,15 +5199,39 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
   function wishRemoveI(i,ev){ if(ev){ ev.stopPropagation(); } const r=wishRows[i]; if(r){ toggleWish(r.it.name); renderWishlist(); } }
   function quickAddWishI(i,ev){ if(ev){ ev.stopPropagation(); } const r=wishRows[i]; if(!r) return; const it=r.it; const sz=sizesOf(it); if(!sz||!sz.length) return; const s=sz.find(x=>!capOut(it,x)); if(s===undefined) return; addToCart({ category:r.cat, name:it.name, size:s, quantity:1, unitPrice:Number(it.prices[String(s)]), image:it.image||"" }); const b=ev&&ev.currentTarget; if(b){ b.textContent="Added"; b.disabled=true; } }
   setTimeout(updateWishCount,0);
-  function closeCart(){ document.getElementById("drawer").classList.remove("open"); document.getElementById("scrim").classList.remove("open"); }
-  function goHome(){ ["aboutView","termsView","wishlistView","detailView","layeringView","layerDetailView","finderView","bundlesView","hybridView","shopView"].forEach(id=>document.getElementById(id).classList.add("hidden")); document.getElementById("homeView").classList.remove("hidden"); if(!_fromHash) setHash("#/"); }
+  function closeCart(){ document.getElementById("drawer").classList.remove("open"); document.getElementById("scrim").classList.remove("open"); document.body.classList.remove("bag-open"); }
+  function money2_(n){ return "₱" + Number(n||0).toLocaleString("en-PH", { maximumFractionDigits: 2 }); }
+  function renderOrderNote_(){
+    const o = _openOrder, say = {
+      paid: ["Thank you, your payment went through.", "We seal and send it within 1 to 3 working days. For questions, message @curatedarchive.fragrance on Instagram with this order number."],
+      unpaid: ["Your order is waiting for payment.", "It is saved for you, you only need to pay."],
+      failed: ["The payment did not go through.", "Your order is still saved and you can try again. The payment link is also in the email we sent you."]
+    };
+    ["orderNote", "orderNoteBag"].forEach(function(id){
+      const box = document.getElementById(id); if (!box) return;
+      box.textContent = "";
+      box.hidden = !(o && say[o.state]) || (id === "orderNoteBag" ? o.state === "paid" : o.shut);
+      if (box.hidden) return;
+      const w = document.createElement("div"); w.className = "wrap";
+      const p = document.createElement("p"), b = document.createElement("b"); b.textContent = say[o.state][0];
+      p.append(b, "Order " + o.id + (o.total > 0 ? ", " + money2_(o.total) : "") + ". " + say[o.state][1]); w.append(p);
+      if (o.state !== "paid" && /^https:\/\/[a-z0-9.-]*\bxendit\.co\//i.test(o.url||"")) {
+        const a = document.createElement("a"); a.className = "btn btn-gold"; a.href = o.url; a.textContent = "Finish paying"; w.append(a);
+      }
+      if (id === "orderNote") { const x = document.createElement("button"); x.className = "onx"; x.setAttribute("aria-label", "Close this message"); x.textContent = "×"; x.onclick = function(){ box.hidden = true; o.shut = true; }; w.append(x); }
+      box.append(w);
+    });
+  }
+  document.addEventListener("ca:order", function(e){ _openOrder = e.detail; if (_openOrder.state === "none") _openOrder = null; renderOrderNote_(); });
+  window.addEventListener("pageshow", function(e){ if (!e.persisted) return; const s = document.getElementById("orderStatus"); s.textContent = ""; s.className = "ostatus"; });
+  function goHome(){ ["aboutView","termsView","wishlistView","detailView","layeringView","layerDetailView","finderView","bundlesView","hybridView","shopView"].forEach(id=>document.getElementById(id).classList.add("hidden")); document.getElementById("homeView").classList.remove("hidden"); document.documentElement.classList.remove("deep"); document.body.dataset.v="homeView"; heroRender(); if(!_fromHash) setHash("#/"); }
   function goAbout(){ showOnly("aboutView"); window.scrollTo({top:0,behavior:"smooth"}); if(!_fromHash) setHash("#/about"); }
   function goTerms(){ closeCart&&closeCart(); showOnly("termsView"); window.scrollTo({top:0,behavior:"smooth"}); if(!_fromHash) setHash("#/terms"); }
   function goShop(cat){ showOnly("shopView"); setCat(cat||"All"); window.scrollTo({top:0,behavior:"smooth"}); }
   function scrollToShop(cat){ goShop(cat); }
 
   let currentLayer = 0;
-  function showOnly(id){ ["homeView","aboutView","termsView","wishlistView","detailView","layeringView","layerDetailView","finderView","bundlesView","hybridView","shopView"].forEach(v=>document.getElementById(v).classList.toggle("hidden", v!==id)); }
+  function showOnly(id){ ["homeView","aboutView","termsView","wishlistView","detailView","layeringView","layerDetailView","finderView","bundlesView","hybridView","shopView"].forEach(v=>document.getElementById(v).classList.toggle("hidden", v!==id)); document.documentElement.classList.remove("deep"); document.body.dataset.v=id; }
   // ---- hash routing: shareable deep links + working Back button on a static SPA ----
   let _fromHash=false, _lastHash=null;
   function slug(s){ return (s||"").toString().toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
@@ -5188,6 +5259,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
       case "layering": goLayering(); break;
       case "layer": { repairLayerAliases(); const i=layerIndexBySlug(p[1]); if(i>=0) openLayer(i); else goLayering(); break; }
       case "p": { const m=findItemBySlug(p[1],p[2]); if(m) openDetail(m.cat,m.it); else if(!_liveLoaded) showProductLoading(); else goShop("All"); break; }
+      case "bag": { const m=findItemBySlug(p[1],p[2]); if(m) openDetail(m.cat,m.it); else if(p[2]&&!_liveLoaded) showProductLoading(); else goShop("All"); if(!_bagShown){ _bagShown=true; openCart(); } break; }
       case "find": goFinder(); break;
       case "bundles": goBundles(); break;
       case "hybrid": goHybrid(); break;
@@ -5533,12 +5605,38 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
     return { name:v("cName"), email:v("cEmail"), contact:v("cContact"), delivery:v("cDelivery"), address:v("cAddress"), province:v("cProvince") };
   }
 
+  function caLine_(l){ return { category:l.category, name:l.name, size:l.size, quantity:l.quantity, unitPrice:l.unitPrice }; }
+  function orderRefused_(d){
+    const s = document.getElementById("orderStatus");
+    const why = (d && d.message) || (d && /your bag\.?$/.test(d.error || "") ? d.error : "");
+    s.className = "ostatus bad";
+    s.textContent = (why ? String(why).replace(/^Error:\s*/, "") + " " : "The order desk could not take this order just now. Please try again in a minute, or message @curatedarchive.fragrance on Instagram. ") + "Your bag is saved and nothing was charged.";
+    s.scrollIntoView({ block:"center" });
+    loadCatalogFromApi().then(function(){ cartSyncLive_(); renderCart(); });
+  }
+  function loadPdfTool_(){
+    if (window.jspdf) return Promise.resolve();
+    return new Promise(function(ok, no){
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js";
+      s.integrity = "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"; s.crossOrigin = "anonymous";
+      s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  document.getElementById("drawer").addEventListener("focusin", function(e){
+    if (!cart.length || !e.target.matches(".field, #cAgree")) return;
+    caq("checkout", cart.map(caLine_));
+    loadPdfTool_().catch(function(){});
+  });
+
   async function placeOrder(){ if (vacationBlocked()) return;
     if (!cart.length){ alert("Your bag is empty."); return; }
     var _ag=document.getElementById("cAgree"); if (!_ag || !_ag.checked){ alert("Please tick the box to agree to the Terms and Conditions, all sales final and no returns, before placing your order."); _ag&&_ag.focus&&_ag.focus(); return; }
     cartCapSweep_(); if (!cart.length) return;
+    const status = document.getElementById("orderStatus"); status.className = "ostatus";
+    const gone = cart.find(lineProblem_);
+    if (gone){ orderRefused_({ message: dispName(gone.name) + ": " + lineProblem_(gone).toLowerCase() + "." }); return; }
     const customer = validCheckout(); if (!customer) return;
-    const status = document.getElementById("orderStatus");
     const btn = document.getElementById("placeBtn");
     if (!API_CONFIG.apiBase){
       status.textContent = "Order desk is not connected yet, so we generated a PDF you can send us instead.";
@@ -5558,20 +5656,21 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
     try{
       const r = await fetch(API_CONFIG.apiBase, { method:"POST", body: JSON.stringify(payload) });
       const d = await r.json();
-      if (!d.ok) throw new Error(d.message||d.error||"Order failed");
+      if (!d.ok){ orderRefused_(d); return; }
+      try{ localStorage.setItem("ca_pending_order", JSON.stringify({ id:String(d.orderId||""), total:Number(d.total)||0, url:String(d.checkoutUrl||""), ts:Date.now(), items:cart.map(caLine_) })); }catch(_e){}
       cart = []; saveCart(); renderCart();
-      try{ localStorage.setItem("ca_pending_order", JSON.stringify({ id:String(d.orderId||""), total:Number(d.total)||0 })); }catch(_e){}
+      caq("order", { id:String(d.orderId||"") });
       if (d.checkoutUrl){ status.textContent = "Redirecting to secure payment..."; window.location.href = d.checkoutUrl; return; }
       status.textContent = "Order " + d.orderId + " received. We will message you the payment details shortly. A copy was emailed to the shop.";
     }catch(e){
-      status.textContent = "We could not reach the order desk, so we generated a PDF you can send us instead.";
-      await downloadPdf();
+      status.textContent = (await downloadPdf()) ? "We could not reach the order desk, so we generated a PDF you can send us instead." : "We could not reach the order desk. Your bag is saved, please check your connection and try again.";
     }finally{ btn.disabled = false; btn.textContent = original; }
   }
 
   async function downloadPdf(){ if (vacationBlocked()) return;
     if (!cart.length){ alert("Your bag is empty."); return; }
     const customer = validCheckout(); if (!customer) return;
+    try{ await loadPdfTool_(); }catch(_e){ document.getElementById("orderStatus").textContent = "The PDF could not be made. Please check your connection and try again."; return false; }
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit:"mm", format:"a4" });
     const left = 14, right = 196; let y = 20;
@@ -5595,6 +5694,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
     doc.text("Payment", left, y); y+=6; doc.setFont("helvetica","normal");
     doc.text("Payment: secure Xendit checkout", left, y);
     doc.save((customer.name||"order").replace(/[^a-z0-9]+/gi,"_").toLowerCase() + "_curated_archive.pdf");
+    return true;
   }
 
   /* ---------- Seamless accounts: Google One Tap + email magic link ---------- */
@@ -5606,23 +5706,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
     catch(e){ return null; }
   }
 
-  function caTrackPurchase(){
-    try{
-      var pid = new URLSearchParams(location.search).get("paid");
-      if (!pid) return;
-      var p = JSON.parse(localStorage.getItem("ca_pending_order")||"null");
-      if (!p || p.id !== pid || !(p.total > 0)) return;
-      var key = "ca_conv_" + pid;
-      if (localStorage.getItem(key)) return;
-      if (typeof gtag !== "function") return;
-      gtag("event","conversion",{ send_to:"AW-18549620444/q7BXCPaAqbAdENz9ko1F", value:p.total, currency:"PHP", transaction_id:pid });
-      localStorage.setItem(key, "1");
-      localStorage.removeItem("ca_pending_order");
-    }catch(_e){}
-  }
-
   function caBoot(){
-    caTrackPurchase();
     try{
       const v = (location.hash||"").match(/verify=([^&]+)/);
       if (v){ history.replaceState(null,"",location.pathname+location.search); caVerify(decodeURIComponent(v[1])); }
@@ -5646,7 +5730,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
     if (!ACCOUNT.clientId){ var orr=document.getElementById("caOr"); if(orr) orr.style.display="none"; return; }
     if (!(window.google && google.accounts && google.accounts.id)) return setTimeout(caInitGoogle, 600);
     google.accounts.id.initialize({ client_id: ACCOUNT.clientId, callback: caGoogleCb, auto_select:false, cancel_on_tap_outside:true });
-    if (!ACCOUNT.session) google.accounts.id.prompt();
+    if (!ACCOUNT.session && !CA_DEEP && !AD_LANDING && !/[?&](paid|failed)=/.test(location.search)) google.accounts.id.prompt();
     const slot = document.getElementById("caGoogleBtn");
     if (slot) google.accounts.id.renderButton(slot, { theme:"filled_black", size:"large", shape:"pill", text:"continue_with", width:300 });
   }
