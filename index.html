@@ -464,6 +464,9 @@
   html.vacation .card-add,html.vacation #dAdd,html.vacation #placeBtn,html.vacation #laddboth,html.vacation #hbOrder,html.vacation .bprice+button,html.vacation [onclick^="addBundle"]{font-size:0!important;pointer-events:none;cursor:not-allowed;background:#d8d0bd!important;color:#6f6650!important;border-color:#d8d0bd!important}
   html.vacation .card-add::after,html.vacation #dAdd::after,html.vacation #placeBtn::after,html.vacation #laddboth::after,html.vacation #hbOrder::after,html.vacation [onclick^="addBundle"]::after{content:"Ordering paused";font-size:.9rem;letter-spacing:.06em}
 </style>
+<style id="phone-header-fix">
+@media(max-width:620px){.nav .brand{font-size:1.12rem;letter-spacing:.02em;white-space:nowrap;gap:7px;flex-shrink:0}.nav .brand-logo{width:28px;height:28px}.nav-right{gap:2px;flex-shrink:0}.nav-ico{padding:6px}.menu-btn{padding:0 4px}}@media(max-width:400px){.nav .brand{font-size:.98rem;gap:6px}.nav .brand-logo{width:26px;height:26px}.nav-ico{padding:4px}}@media(max-width:340px){.nav .brand-logo{display:none}}.mmenu:not(.open):not(.show),.drawer:not(.open):not(.show){box-shadow:none}
+</style>
 </head>
 <body>
 <div class="vac-banner" id="vacBanner" hidden role="status"><b>The Archive is on a short holiday</b><span>Browse freely, ordering reopens October 27.</span></div>
@@ -878,7 +881,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
   (function(){ try{
     var vid;
     try{ vid = localStorage.getItem("ca_vid"); if(!vid){ vid = Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem("ca_vid", vid); } }catch(_){ vid = Math.random().toString(36).slice(2); }
-    var qs = "action=hit&route="+encodeURIComponent(location.hash||"#/")+"&ref="+encodeURIComponent(document.referrer||"")+"&vid="+encodeURIComponent(vid);
+    var qs = "action=hit&route="+encodeURIComponent(/verify=/.test(location.hash)?"#/":(location.hash||"#/"))+"&ref="+encodeURIComponent(document.referrer||"")+"&vid="+encodeURIComponent(vid);
     fetch(API_CONFIG.apiBase+"?"+qs, { method:"GET", mode:"no-cors", keepalive:true }).catch(function(){});
   }catch(_){} })();
   let LAYERING = /*layering*/[
@@ -5621,13 +5624,22 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
   function caBoot(){
     caTrackPurchase();
     try{
-      const m = (location.hash||"").match(/session=([^&]+)/);
-      if (m){ localStorage.setItem("ca_session", decodeURIComponent(m[1])); history.replaceState(null,"",location.pathname+location.search); }
+      const v = (location.hash||"").match(/verify=([^&]+)/);
+      if (v){ history.replaceState(null,"",location.pathname+location.search); caVerify(decodeURIComponent(v[1])); }
     }catch(e){}
     ACCOUNT.session = localStorage.getItem("ca_session") || null;
     try{ const cached = localStorage.getItem("ca_profile"); if (cached) caApplyProfile(JSON.parse(cached), true); }catch(e){}
     caInitGoogle();
     if (ACCOUNT.session) caLoadProfile();
+  }
+
+  async function caVerify(token){
+    const d = await caPost({ action:"verify_token", token });
+    if (d && d.ok){ caCloseModal(); caOnSignedIn(d.session, d.profile); return; }
+    if (ACCOUNT.session) return;
+    caOpenModal();
+    const st=document.getElementById("caStatus");
+    if (st) st.textContent = (d && d.error) || "Could not sign you in, please request a new link.";
   }
 
   function caInitGoogle(){
