@@ -497,6 +497,25 @@ body.bag-open .cc-toggle{display:none}
   #dAsk{display:inline-flex}
 }
 </style>
+<style id="shop-phone-fix">
+.card-add.added:disabled{opacity:1;background:var(--gold-deep)}
+.cc-ico{display:none}
+@media(max-width:620px){
+  .card-add{min-height:46px;margin:0 10px 12px;padding:0 6px;gap:0;font-size:clamp(.75rem,3.6vw,.9rem);letter-spacing:.06em;line-height:1.2;white-space:nowrap}
+  html.vacation .card-add{white-space:normal}
+  .nav-right{gap:0}
+  .nav-ico{padding:13px 7px}
+  .ico-count{top:6px;right:-2px}
+  .menu-btn{padding:11px 22px 11px 5px;margin-right:-18px}
+  body[data-v="shopView"] .cc-toggle,body[data-v="wishlistView"] .cc-toggle{width:48px;height:48px;padding:0;justify-content:center;transition:transform .2s ease,opacity .2s ease,visibility .2s}
+  body[data-v="shopView"] .cc-toggle span,body[data-v="wishlistView"] .cc-toggle span{display:none}
+  body[data-v="shopView"] .cc-ico,body[data-v="wishlistView"] .cc-ico{display:block;width:22px;height:22px;fill:none;stroke:#c8a86b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  body[data-v="shopView"] .cc-toggle.away,body[data-v="wishlistView"] .cc-toggle.away{transform:translateY(76px);opacity:0;visibility:hidden}
+}
+@media(max-width:400px){.nav-ico{padding:13px 5px}.ico-count{top:8px}}
+@media(max-width:319px){.card-add{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.cc-toggle{transition:none!important}}
+</style>
 </head>
 <body>
 <div class="vac-banner" id="vacBanner" hidden role="status"><b>The Archive is on a short holiday</b><span>Browse freely, ordering reopens October 27.</span></div>
@@ -4914,7 +4933,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
   }
 
   function openI(i){ const r = gridRows[i]; if (r) openDetail(r.cat, r.it); }
-  function quickAdd(i, ev){ if(ev) ev.stopPropagation(); const r=gridRows[i]; if(!r) return; const it=r.it; const sz=sizesOf(it); if(!sz||!sz.length) return; const s=sz.find(x=>sizeFits(it,x)); if(s===undefined) return; addToCart({ category:r.cat, name:it.name, size:s, quantity:1, unitPrice:Number(it.prices[String(s)]), image:it.image||"" }); const b=ev&&ev.currentTarget; if(b){ const t=b.textContent; b.textContent="Added"; b.disabled=true; setTimeout(()=>{ b.textContent=t; b.disabled=false; }, 1100); } }
+  function quickAdd(i, ev){ if(ev) ev.stopPropagation(); const r=gridRows[i]; if(!r) return; const it=r.it; const sz=sizesOf(it); if(!sz||!sz.length) return; const s=sz.find(x=>sizeFits(it,x)); if(s===undefined) return; const b=ev&&ev.currentTarget; if(addToCart({ category:r.cat, name:it.name, size:s, quantity:1, unitPrice:Number(it.prices[String(s)]), image:it.image||"" })) showAdded(b, it, s, 1400); }
 
   function productUrl(cat, it){ return location.origin + location.pathname + "#/p/" + slug(cat) + "/" + slug(it.name); }
   function shareCurrent(ev){
@@ -4996,15 +5015,17 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
 
   function loadCart(){ try{ return JSON.parse(localStorage.getItem("ca_cart")||"[]"); }catch(e){ return []; } }
   function saveCart(){ localStorage.setItem("ca_cart", JSON.stringify(cart)); }
-  function addToCart(line){ if (vacationBlocked()) return;
+  function addToCart(line){ if (vacationBlocked()) return false;
     line.unitPrice = Math.ceil(Number(line.unitPrice)||0);
     const ex = cart.find(c => c.category===line.category && c.name===line.name && c.size===line.size);
     { const _it = (CATALOG[line.category]||[]).find(x => x.name===line.name); const _cl = _it ? capLeft(_it, line.size) : null;
-      if (_cl !== null) { const have = ex ? ex.quantity : 0; if (have + line.quantity > _cl) { line.quantity = _cl - have; if (line.quantity <= 0) { try{ alert("That size is no longer available."); }catch(_a){} return; } } } }
+      if (_cl !== null) { const have = ex ? ex.quantity : 0; if (have + line.quantity > _cl) { line.quantity = _cl - have; if (line.quantity <= 0) { try{ alert("That size is no longer available."); }catch(_a){} return false; } } } }
     if (ex) ex.quantity += line.quantity; else cart.push(line);
     saveCart(); renderCart();
     caq("add", { category: line.category, name: line.name, size: line.size, quantity: line.quantity, unitPrice: line.unitPrice });
+    return true;
   }
+  function showAdded(b, it, s, back){ if(!b) return; const t=b.textContent; b.textContent="Added "+(wholeSz(it)?"1 unit":s+" ml"); b.classList.add("added"); b.disabled=true; if(back) setTimeout(()=>{ b.textContent=t; b.classList.remove("added"); b.disabled=false; }, back); }
   function removeLine(i){ cart.splice(i,1); saveCart(); renderCart(); }
   const SHIPPING = { threshold: 10000, options: [
     { name:"J&T Express",    fee:95,  eta:"2 to 5 days" },
@@ -5199,7 +5220,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
   }
   function openWishI(i){ const r=wishRows[i]; if(r) openDetail(r.cat,r.it); }
   function wishRemoveI(i,ev){ if(ev){ ev.stopPropagation(); } const r=wishRows[i]; if(r){ toggleWish(r.it.name); renderWishlist(); } }
-  function quickAddWishI(i,ev){ if(ev){ ev.stopPropagation(); } const r=wishRows[i]; if(!r) return; const it=r.it; const sz=sizesOf(it); if(!sz||!sz.length) return; const s=sz.find(x=>!capOut(it,x)); if(s===undefined) return; addToCart({ category:r.cat, name:it.name, size:s, quantity:1, unitPrice:Number(it.prices[String(s)]), image:it.image||"" }); const b=ev&&ev.currentTarget; if(b){ b.textContent="Added"; b.disabled=true; } }
+  function quickAddWishI(i,ev){ if(ev){ ev.stopPropagation(); } const r=wishRows[i]; if(!r) return; const it=r.it; const sz=sizesOf(it); if(!sz||!sz.length) return; const s=sz.find(x=>!capOut(it,x)); if(s===undefined) return; const b=ev&&ev.currentTarget; if(addToCart({ category:r.cat, name:it.name, size:s, quantity:1, unitPrice:Number(it.prices[String(s)]), image:it.image||"" })) showAdded(b, it, s, 0); }
   setTimeout(updateWishCount,0);
   function closeCart(){ document.getElementById("drawer").classList.remove("open"); document.getElementById("scrim").classList.remove("open"); document.body.classList.remove("bag-open"); }
   function money2_(n){ return "₱" + Number(n||0).toLocaleString("en-PH", { maximumFractionDigits: 2 }); }
@@ -5798,6 +5819,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
 <button class="cc-toggle" id="ccToggle" type="button" aria-label="Open concierge">
   <span class="cc-dot"></span>
   <span>The <b>Concierge</b></span>
+  <svg class="cc-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5h13A2 2 0 0 1 20.5 7v7.5a2 2 0 0 1-2 2h-6.3L7.5 20v-3.5h-2a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>
 </button>
 <aside class="cc-panel" id="ccPanel" role="dialog" aria-label="Curated Archive concierge">
   <div class="cc-head">
@@ -5933,6 +5955,17 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
     document.getElementById("ccToggle").style.display = "";
   }
 
+  (function(){
+    const b = document.getElementById("ccToggle"); let last = 0, wait = false;
+    window.addEventListener("scroll", function(){
+      if (wait) return; wait = true;
+      requestAnimationFrame(function(){
+        wait = false; const y = Math.max(0, window.scrollY), d = y - last;
+        if (y < 80) b.classList.remove("away"); else if (Math.abs(d) < 8) return; else b.classList.toggle("away", d > 0);
+        last = y;
+      });
+    }, { passive:true });
+  })();
   document.getElementById("ccToggle").addEventListener("click", openPanel);
   document.getElementById("ccClose").addEventListener("click", closePanel);
   document.getElementById("ccForm").addEventListener("submit", function(e){
