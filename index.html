@@ -21,7 +21,7 @@
 <link rel="canonical" href="https://curated-archive.com/">
 <script>
   (function(u){ var q=fetch(u+"?action=catalog&v="+Date.now(),{cache:"no-store"}); q.catch(function(){}); window.CAT0={u:u,q:q}; })("https://script.google.com/macros/s/AKfycbyMqvlROnEtvZ3pOjy7S8PoOdbryVmtFxzeqmDVn-dkzdz-b1mq-vhrIDxTGsuSLZ-f/exec");
-  if (/^#\/?[a-z]/i.test(location.hash)) document.documentElement.classList.add("deep");
+  if (/^#\/?[a-z]/i.test(location.hash) && !/verify=/.test(location.hash)) document.documentElement.classList.add("deep");
   else (function(){ var l=document.createElement("link"); l.rel="preload"; l.as="image"; l.type="image/webp"; l.setAttribute("fetchpriority","high"); l.href="assets/banners/banner-1-decants-available.webp"; document.head.appendChild(l); })();
 </script>
 <script defer src="assets/ca-core.js?v=1"></script>
@@ -485,7 +485,9 @@ body.bag-open .cc-toggle{display:none}
 .ordernote p{margin:0;flex:1 1 260px;line-height:1.5;font-size:.95rem}
 .ordernote b{display:block;font-family:var(--serif);font-size:1.25rem;font-weight:600;line-height:1.2}
 .ordernote .btn{padding:12px 20px}
-.ordernote .onx{font-size:1.4rem;color:var(--muted);line-height:1;padding:8px}
+.ordernote .onx{font-size:1.4rem;color:var(--muted);line-height:1;padding:8px;min-width:44px;min-height:44px}
+.drawer-head button{min-width:44px;min-height:44px;margin:-8px -14px -8px 0}
+.citem .rm{padding:12px 10px;margin:-6px -10px -12px}
 .empty .ordernote{border:1px solid var(--line);border-radius:14px;margin-top:16px;text-align:left}
 .empty .ordernote .wrap{padding:14px 16px}
 @media(max-width:620px){
@@ -859,7 +861,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
 </nav>
 <div class="scrim" id="scrim" onclick="closeCart()"></div>
 <aside class="drawer" id="drawer" aria-label="Shopping bag">
-  <div class="drawer-head"><h3>Your bag</h3><button onclick="closeCart()" style="font-size:1.4rem;color:var(--muted)">×</button></div>
+  <div class="drawer-head"><h3>Your bag</h3><button onclick="closeCart()" aria-label="Close your bag" style="font-size:1.4rem;color:var(--muted)">×</button></div>
   <div class="drawer-body" id="cartBody"></div>
   <div class="co">
     <div class="totrow" id="rowSubtotal" style="display:none"><span>Subtotal</span><span id="cartSubtotalAmt">₱0.00</span></div>

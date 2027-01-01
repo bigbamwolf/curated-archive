@@ -3,7 +3,7 @@
   var GA = "G-9KNDVMBV0V", BUY = "AW-18549620444/q7BXCPaAqbAdENz9ko1F", PIXEL = "";
   var API = "https://script.google.com/macros/s/AKfycbyMqvlROnEtvZ3pOjy7S8PoOdbryVmtFxzeqmDVn-dkzdz-b1mq-vhrIDxTGsuSLZ-f/exec";
   var SITE = "https://curated-archive.com", DAY = 864e5;
-  var DONE = /^(PAID|SETTLED|PROCESSING|PACKED|SHIPPED|DELIVERED|COMPLETED)\b/;
+  var DONE = /^(PAID|SETTLED|DECANTING|SHIPPED|DELIVERED)\b/;
   var DEAD = /^(EXPIRED|CANCELL?ED|REFUNDED|VOID|FAILED)\b/;
   var BOT = /(^|[^u])bot|crawl|spider|slurp|externalhit|lighthouse|headless/i.test(navigator.userAgent);
   var SHOP = /^\/(index\.html)?$/.test(location.pathname);
@@ -63,8 +63,8 @@
   };
 
   function sale(oid, total, lines) {
-    if (!(total > 0) || get("ca_conv_" + oid)) return;
-    put("ca_conv_" + oid, 1);
+    if (!(total > 0) || get("ca_conv_" + oid) || (w.history.state && w.history.state.ca_conv === oid)) return;
+    if (!put("ca_conv_" + oid, 1)) { try { w.history.replaceState({ ca_conv: oid }, ""); } catch (_) {} }
     var ls = lines || [];
     try { w.gtag("event", "conversion", { send_to: BUY, value: total, currency: "PHP", transaction_id: oid }); } catch (_) {}
     ga("purchase", { transaction_id: oid, value: total, currency: "PHP", items: ls.map(row) });
@@ -97,7 +97,10 @@
       return tell({ state: "paid", id: paid, total: Number(p.total) });
     }
     if (paid) return confirm(paid, [0, 4000, 8000, 15000, 30000, 60000]);
-    if (failed) tell({ state: "failed", id: failed, total: p.id === failed ? Number(p.total) : 0, url: p.id === failed ? p.url : "" });
+    if (failed && p.id === failed) tell({ state: "failed", id: failed, total: Number(p.total), url: p.url });
+    else if (failed) ask(failed).then(function (o) {
+      if (o && o.ok && !DONE.test(o.status)) tell({ state: "failed", id: failed, total: Number(o.total) || 0, url: "" });
+    }).catch(function () {});
     if (!p.id) return;
     ask(p.id).then(function (o) {
       if (!o || !o.ok) return;
@@ -140,6 +143,7 @@
       try { fetch("/", { priority: "low" }).catch(function () {}); } catch (_) {}
     }
     function json(u) { return fetch(u + "?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    add.onclick = null;
     all.forEach(function (x) { x.addEventListener("click", function () { pick(x); }); });
     add.addEventListener("click", function () {
       if (!cur) return;
