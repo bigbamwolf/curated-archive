@@ -5316,7 +5316,7 @@ function shipQuote(courier, province, items, declaredFull, declaredValue) {
   }
   function finderPick(i){ finderAns[finderStep]=i; finderStep++; renderFinder(); }
   function finderBack(){ if(finderStep>0) finderStep--; renderFinder(); }
-  function tagsFor(it){ const d=(it.description||"").toLowerCase(); const t=[]; for(const tag in TAG_WORDS){ if(TAG_WORDS[tag].some(w=>d.includes(w))) t.push(tag); } return t; }
+  function tagsFor(it){ let d=it.description||""; if(/Pick this if|Skip it if|Against its neighbors|Comparing smoky/.test(d)) d=d.split(/\n\s*\n/)[0]; d=d.toLowerCase(); const t=[]; for(const tag in TAG_WORDS){ if(TAG_WORDS[tag].some(w=>d.includes(w))) t.push(tag); } return t; }
   function showFinderResults(){
     const pref={}; FINDER_Q.forEach((Q,s)=>{ const a=finderAns[s]; if(a!=null){ const w=Q.a[a].w||{}; for(const k in w) pref[k]=(pref[k]||0)+w[k]; } });
     const all=[]; categories.forEach(c=>CATALOG[c].forEach(it=>all.push({cat:c,it:it})));
