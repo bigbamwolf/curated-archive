@@ -911,7 +911,7 @@ else if(n>=on&&n<off)a.textContent="On a short holiday break · Orders placed no
   const API_CONFIG = { apiBase: "https://script.google.com/macros/s/AKfycbyMqvlROnEtvZ3pOjy7S8PoOdbryVmtFxzeqmDVn-dkzdz-b1mq-vhrIDxTGsuSLZ-f/exec", storeName: "Curated Archive" };
   const caq = function(){ (window.CAQ = window.CAQ || []).push([].slice.call(arguments)); };
   const CA_DEEP = document.documentElement.classList.contains("deep");
-  const AD_LANDING = /[?&](gclid|gbraid|wbraid|ttclid|msclkid)=/.test(location.search);
+  const AD_LANDING = /[?&](gclid|gbraid|wbraid|ttclid|msclkid|oppref)=/.test(location.search);
   let _liveOk = false, _bagShown = false, _openOrder = null;
   let LAYERING = /*layering*/[
 {

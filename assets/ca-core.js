@@ -17,7 +17,7 @@
   function ad() { var a = get("ca_ad"); return a && Date.now() - a.t < 90 * DAY ? a : null; }
   function tail() { var a = ad(); return a ? "?" + a.m : ""; }
   function landing() {
-    var k = ["gclid", "gbraid", "wbraid", "ttclid", "msclkid", "fbclid"].filter(function (x) { return Q.get(x); })[0];
+    var k = ["gclid", "gbraid", "wbraid", "ttclid", "msclkid", "oppref", "fbclid"].filter(function (x) { return Q.get(x); })[0];
     var src = Q.get("utm_source") || "", med = Q.get("utm_medium") || "", camp = Q.get("gad_campaignid") || Q.get("utm_campaign") || "", out = [];
     if (k) out.push(k + "=" + Q.get(k).slice(0, k === "fbclid" ? 40 : 120));
     if (src || med) out.push("utm=" + (src + "/" + med).slice(0, 30));
